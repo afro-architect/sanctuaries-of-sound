@@ -1,0 +1,15 @@
+// Placeholder narration transcripts. Audio: audio/<id>.mp3, Gemini Gacrux (AI voice).
+window.NARRATION = {
+ "page-hodel": "Page Hodel. A pioneering lesbian DJ, whose sets and parties brought multiracial queer communities together, at rooms like Club Q, The Box, and the White Horse. Were you there? Share a memory.",
+ "olga-t": "DJ Olga T. A Puerto Rican DJ raised in San Francisco, and a longtime Mango resident, blending Latin music, hip-hop, reggae, dancehall, and R and B. Were you there? Share a memory.",
+ "lady-ryan": "Lady Ryan. An Oakland DJ and co-founder of Soulovely, sustaining soulful dance floors for queer and trans people of color. Were you there? Share a memory.",
+ "emancipation": "DJ Emancipation. An Afro-Arab DJ and cultural worker, who connects diasporic sounds with the joy and collective release of queer and trans people of color. Were you there? Share a memory.",
+ "chico-chi": "Chico Chi. A queer, nonbinary, transmasculine DJ and producer, whose Oakland-rooted work builds spaces for queer and trans people of color. Were you there? Share a memory.",
+ "charles-hawthorne": "Charles Hawthorne. A contemporary Oakland DJ, connected to queer nightlife and inclusive dance-floor culture. We are still confirming details. Were you there? Share a memory.",
+ "lady-lu": "DJ Lady Lu. Listed as a resident DJ at Mango in 2022. We are still gathering this story. Were you there? Share a memory.",
+ "edaj": "DJ EDAJ. Listed as a resident DJ at Mango in 2022. We are still gathering this story. Were you there? Share a memory.",
+ "la-coqui": "DJ La Coqui. Listed as a resident DJ at Mango in 2022. We are still gathering this story. Were you there? Share a memory.",
+ "cecil": "DJ Cecil. Named as a collaborator on SKIN, a Bay Area project of deep and spiritual dance music. We are still gathering this story. Were you there? Share a memory.",
+ "christie-james": "Christie James. A queer Bay Area radio personality and DJ. We are still gathering this story. Were you there? Share a memory.",
+ "club-q-dj": "An unidentified Club Q DJ. A queer elder remembers an iconic DJ, active about thirty years ago. The name is still to be found. Were you there? Share a memory."
+};

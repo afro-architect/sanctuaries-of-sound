@@ -62,8 +62,26 @@ $('#quilt').onclick = e => { const b = e.target.closest('.sq'); if (b) openPatch
 /* ---------- patch dialog ---------- */
 const dlg = $('#patchDialog');
 $('#dlgClose').onclick = () => dlg.close();
+dlg.addEventListener('close', () => dlg.querySelectorAll('audio').forEach(a=>a.pause()));
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 function links(arr){ return arr.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(host(u))}</a>`).join(', '); }
+/* placeholder patch art and narration for DJ windows: no likeness of anyone */
+const PALS = [['#a92f27','#e7b53c'],['#3b3f86','#cbd7ee'],['#7a3219','#f4c27a'],['#1f5c4d','#e7b53c'],['#5b2a5e','#f2c230'],['#151316','#c9a24a']];
+function placeholderArt(it){
+ const n = Object.keys(window.NARRATION).indexOf(it.id), [c1,c2] = PALS[n % PALS.length];
+ let tri = '';
+ for (let i=0;i<8;i++){ const x=i*40; tri += `<path d="M${x} 0h40l-20 24z M${x} 200h40l-20 -24z" fill="${i%2?c2:c1}"/>`; }
+ const rays = Array.from({length:12},(_,i)=>`<path d="M160 100L${160+170*Math.cos(i*Math.PI/6+n*.13)} ${100+170*Math.sin(i*Math.PI/6+n*.13)}L${160+170*Math.cos(i*Math.PI/6+.26+n*.13)} ${100+170*Math.sin(i*Math.PI/6+.26+n*.13)}z" fill="${c1}"/>`).join('');
+ return `<figure class="ph"><svg viewBox="0 0 320 200" role="img" aria-label="Placeholder quilt patch with a record at the center"><rect width="320" height="200" fill="#f4eee2"/>${rays}${tri}
+  <circle cx="160" cy="100" r="62" fill="#151316"/><circle cx="160" cy="100" r="48" fill="none" stroke="#555" /><circle cx="160" cy="100" r="28" fill="${c2}" stroke="#f4eee2" stroke-width="3"/>
+  <text x="160" y="107" text-anchor="middle" font-family="serif" font-weight="700" font-size="20" fill="#151316">${it.id==='club-q-dj'?'?':esc(initials(it.name))}</text></svg>
+  <figcaption>Placeholder art, not a photo of this DJ.</figcaption></figure>`;
+}
+function narration(it){
+ return `<div class="narr"><b>Listen</b><p class="small">Placeholder narration in an AI voice (Voice 3, Gemini Gacrux), not this DJ speaking.</p>
+  <audio controls preload="none" src="audio/${it.id}.mp3" aria-label="Narration about ${esc(it.name)}"></audio>
+  <details><summary>Read the transcript</summary><p>${esc(window.NARRATION[it.id])}</p></details></div>`;
+}
 function openPatch(id){
  const it = items.find(i => i.id === id);
  const rows = [];
@@ -81,7 +99,7 @@ function openPatch(id){
  if (it.sources.length) rows.push(['Sources',links(it.sources)]);
  rows.push(['Still needed',esc(it.next)]);
  $('#dlgBody').innerHTML = `<p class="step-tag">${it.type==='person'?'DJ & people patch':'Venue & party patch'}</p>
-  <h3 id="dlgTitle">${esc(it.name)}</h3><p>${esc(it.bio)}</p>
+  <h3 id="dlgTitle">${esc(it.name)}</h3>${window.NARRATION[it.id]?placeholderArt(it):''}<p>${esc(it.bio)}</p>${window.NARRATION[it.id]?narration(it):''}
   <dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
   <div class="memory-slot"><b>Community memories</b><p class="small">No reviewed memories are attached to this patch yet. Were you there?</p>
   <button class="btn primary" data-remember="${it.id}">Share a memory of ${esc(it.name)}</button></div>`;
