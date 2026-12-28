@@ -1,4 +1,4 @@
-// Curated directory, from the Sanctuary in Sound working directory (research edition).
+// Curated directory, from the Sanctuaries of Sound working directory (research edition).
 // Status: Documented = cited role supported; Lead = needs confirmation; Context = important person, DJ or BIPOC status not established.
 window.ARCHIVE = {
 people: [
