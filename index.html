@@ -120,13 +120,34 @@
 
    <fieldset class="step" data-step="2" hidden>
     <legend>Make your patch</legend>
-    <p class="ask">Pick a piece, then tap a space in the square to place it. Tap a placed piece to remove it. Three to six pieces is a good patch.</p>
+    <p class="ask">Collage your own square. Add photos, textures, fabric and words, then drag them into place. Tap a piece to resize, turn, layer or remove it.</p>
     <div class="maker">
-     <div class="palette" id="palette" role="listbox" aria-label="Patch pieces"></div>
-     <div class="patch-grid" id="patchGrid" aria-label="Your patch, 3 by 3"></div>
+     <div class="board">
+      <canvas id="collage" width="1080" height="1080" tabindex="0" role="img" aria-label="Your patch. Arrow keys move the selected piece."></canvas>
+      <fieldset class="sub" id="selTools"><legend>Selected piece</legend>
+       <label class="slide">Size<input type="range" id="cSize"></label>
+       <label class="slide">Turn<input type="range" id="cTurn" min="-180" max="180"></label>
+       <button type="button" class="btn" id="cFront">To front</button><button type="button" class="btn" id="cBackward">To back</button><button type="button" class="btn" id="cRemove">Remove</button>
+      </fieldset>
+      <button type="button" class="btn" id="cUndo">Undo</button><button type="button" class="btn" id="cClear">Start over</button><button type="button" class="btn" id="cSave">Save patch</button>
+      <p id="cStatus" class="small" aria-live="polite"></p>
+     </div>
+     <div class="tools">
+      <div class="tool"><h4>Photos</h4><label class="field">Add photos or flyers<input type="file" id="cPhotos" accept="image/*" multiple></label></div>
+      <div class="tool"><h4>Fabric and textures</h4><label class="field">Add your own texture<input type="file" id="cTexture" accept="image/*" multiple></label>
+       <p class="small">Tap to add a scrap:</p><div class="scraps" id="cScraps"></div></div>
+      <div class="tool"><h4>Background</h4><div class="scraps"><button type="button" class="scrap" data-bgcolor="#f4eee2" style="background:#f4eee2" aria-label="Background: cream"></button><button type="button" class="scrap" data-bgcolor="#151316" style="background:#151316" aria-label="Background: black"></button><button type="button" class="scrap" data-bgcolor="#a92f27" style="background:#a92f27" aria-label="Background: red"></button><button type="button" class="scrap" data-bgcolor="#3b3f86" style="background:#3b3f86" aria-label="Background: indigo"></button><button type="button" class="scrap" data-bgcolor="#e7b53c" style="background:#e7b53c" aria-label="Background: gold"></button><button type="button" class="scrap" data-bgcolor="#1f5c4d" style="background:#1f5c4d" aria-label="Background: green"></button><label class="any">Any color<input type="color" id="cBg" value="#f4eee2"></label></div>
+       <p class="small">Or fill it with a fabric or your texture:</p><div class="scraps" id="cBgFabrics"></div></div>
+      <div class="tool"><h4>Words</h4><label class="field">Your text<textarea id="cText" rows="2"></textarea></label>
+       <div class="row"><label>Lettering<select id="cFont"><option value="Fraunces, Georgia, serif">Serif</option><option value="'Courier Prime', monospace">Typewriter</option><option value="'Work Sans', sans-serif">Plain</option><option value="cursive">Script</option></select></label>
+        <label>Text color<input type="color" id="cColor" value="#151316"></label>
+        <label>Text background<select id="cBack"></select></label>
+        <label id="cBackColorWrap" hidden>Background color<input type="color" id="cBackColor" value="#f2c230"></label></div>
+       <button type="button" class="btn primary" id="cTextBtn">Add text</button>
+       <div class="chips" id="cWords"><button type="button" class="chip">feel divine</button><button type="button" class="chip">Joy</button><button type="button" class="chip">wonder</button><button type="button" class="chip">SUNDAY</button><button type="button" class="chip">EL RIO</button><button type="button" class="chip">imagine</button></div></div>
+     </div>
     </div>
-    <label class="field">Add your own photo or flyer (stays on your device)<input type="file" id="ownImage" accept="image/*"></label>
-    <p class="small">If you upload an album cover or someone else's photo, note who made it. Owning a copy does not always mean owning the right to share it.</p>
+    <p class="small">Your files stay on your device. For photos, album covers or artwork made by someone else, note who made them. Owning a copy does not always mean owning the right to share it.</p>
     <p class="what-next">Next: decide what can be shared, and how you are credited.</p>
    </fieldset>
 
@@ -290,6 +311,8 @@
 
 <script src="data.js"></script>
 <script src="narration.js"></script>
+<script src="sketches.js"></script>
+<script src="collage.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

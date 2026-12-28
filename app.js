@@ -68,14 +68,16 @@ function links(arr){ return arr.map(u=>`<a href="${esc(u)}" target="_blank" rel=
 /* placeholder patch art and narration for DJ windows: no likeness of anyone */
 const PALS = [['#a92f27','#e7b53c'],['#3b3f86','#cbd7ee'],['#7a3219','#f4c27a'],['#1f5c4d','#e7b53c'],['#5b2a5e','#f2c230'],['#151316','#c9a24a']];
 function placeholderArt(it){
- const n = Object.keys(window.NARRATION).indexOf(it.id), [c1,c2] = PALS[n % PALS.length];
- let tri = '';
- for (let i=0;i<8;i++){ const x=i*40; tri += `<path d="M${x} 0h40l-20 24z M${x} 200h40l-20 -24z" fill="${i%2?c2:c1}"/>`; }
- const rays = Array.from({length:12},(_,i)=>`<path d="M160 100L${160+170*Math.cos(i*Math.PI/6+n*.13)} ${100+170*Math.sin(i*Math.PI/6+n*.13)}L${160+170*Math.cos(i*Math.PI/6+.26+n*.13)} ${100+170*Math.sin(i*Math.PI/6+.26+n*.13)}z" fill="${c1}"/>`).join('');
- return `<figure class="ph"><svg viewBox="0 0 320 200" role="img" aria-label="Placeholder quilt patch with a record at the center"><rect width="320" height="200" fill="#f4eee2"/>${rays}${tri}
-  <circle cx="160" cy="100" r="62" fill="#151316"/><circle cx="160" cy="100" r="48" fill="none" stroke="#555" /><circle cx="160" cy="100" r="28" fill="${c2}" stroke="#f4eee2" stroke-width="3"/>
-  <text x="160" y="107" text-anchor="middle" font-family="serif" font-weight="700" font-size="20" fill="#151316">${it.id==='club-q-dj'?'?':esc(initials(it.name))}</text></svg>
-  <figcaption>Placeholder art, not a photo of this DJ.</figcaption></figure>`;
+ const n = Object.keys(window.NARRATION).indexOf(it.id), [c1,c2] = PALS[n % PALS.length], sk = window.SKETCHES[it.id];
+ const pt = (r,a) => `${160+r*Math.cos(a)} ${160+r*Math.sin(a)}`;
+ const rays = Array.from({length:12},(_,i)=>{ const t=i*Math.PI/6+n*.13; return `<path d="M160 160L${pt(240,t)}L${pt(240,t+.26)}z" fill="${c1}"/>`; }).join('');
+ const grooves = [138,127,116].map(r=>`<circle cx="160" cy="160" r="${r}" fill="none" stroke="#555"/>`).join('');
+ const center = sk ? `<image href="${esc(sk.file)}" x="55" y="55" width="210" height="210" preserveAspectRatio="xMidYMid slice" clip-path="circle(50%)"/>`
+  : `<text x="160" y="170" text-anchor="middle" font-family="serif" font-weight="700" font-size="54" fill="#151316">${it.id==='club-q-dj'?'?':esc(initials(it.name))}</text>
+   <text x="160" y="206" text-anchor="middle" font-family="monospace" font-size="13" fill="#4a4655">sketch to come</text>`;
+ return `<figure class="ph"><svg viewBox="0 0 320 320" role="img" aria-label="${sk?'Line sketch of '+esc(it.name):'Placeholder quilt patch'} at the center of a record"><rect width="320" height="320" fill="#f4eee2"/>${rays}
+  <circle cx="160" cy="160" r="150" fill="#151316"/>${grooves}<circle cx="160" cy="160" r="108" fill="#fbf8f1" stroke="${c2}" stroke-width="6"/>${center}</svg>
+  <figcaption>${sk?esc(sk.credit):'Placeholder art, not a photo of this DJ.'}</figcaption></figure>`;
 }
 function narration(it){
  return `<div class="narr"><b>Listen</b><p class="small">Placeholder narration in an AI voice (Voice 3, Gemini Gacrux), not this DJ speaking.</p>
@@ -122,7 +124,7 @@ document.querySelectorAll('[data-open-card]').forEach(b => b.onclick = () => ope
 $('#leadList').innerHTML = A.people.filter(p=>p.status==='Lead').map(p=>`<li><b>${esc(p.name)}:</b> ${esc(p.next)}</li>`).join('');
 
 /* ---------- tell a story ---------- */
-const state = { step:0, memories:new Set(), placed:Array(9).fill(null), selected:null, audioURL:null, ownImg:null };
+const state = { step:0, memories:new Set(), audioURL:null };
 const STEPS = 5;
 function renderChips(){
  const names = [...A.people.map(p=>p.name), ...A.places.map(p=>p.name)];
@@ -131,36 +133,6 @@ function renderChips(){
 $('#memoryChips').onclick = e => { const c=e.target.closest('.chip'); if(!c)return; const n=c.textContent; state.memories.has(n)?state.memories.delete(n):state.memories.add(n); c.setAttribute('aria-pressed',state.memories.has(n)); };
 $('#promptList').innerHTML = A.prompts.map(p=>`<button type="button">${esc(p)}</button>`).join('');
 $('#promptList').onclick = e => { const b=e.target.closest('button'); if(!b)return; const ta=document.querySelector('[name=story]'); ta.value += (ta.value?'\n\n':'') + b.textContent + '\n'; ta.focus(); };
-
-// pieces
-const fab = k => `<span class="swatch f-${k}"></span>`;
-const PIECES = [
- {id:'mango',label:'Triangle fabric',html:fab('mango')},
- {id:'soulovely',label:'Diagonal stripe fabric',html:fab('soulovely')},
- {id:'clubq',label:'Checkerboard fabric',html:fab('clubq')},
- {id:'skin',label:'Dot fabric',html:fab('skin')},
- {id:'other',label:'Tick-mark fabric',html:fab('other')},
- {id:'record',label:'Vinyl record',html:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#f4eee2"/><circle cx="30" cy="30" r="24" fill="#151316"/><circle cx="30" cy="30" r="18" fill="none" stroke="#444"/><circle cx="30" cy="30" r="9" fill="#e7b53c"/></svg>'},
- {id:'divine',label:'Word: feel divine',html:'<span class="word white">feel divine</span>'},
- {id:'joy',label:'Word: joy',html:'<span class="word">Joy</span>'},
- {id:'wonder',label:'Word: wonder',html:'<span class="word white">wonder</span>'},
- {id:'sunday',label:'Word: Sunday',html:'<span class="word white">SUNDAY</span>'},
- {id:'elrio',label:'Word: El Rio',html:'<span class="word blue">EL RIO</span>'},
- {id:'imagine',label:'Word: imagine',html:'<span class="word blue">imagine</span>'},
- {id:'blank',label:'Cream fabric',html:'<span class="swatch"></span>'}
-];
-function pieceHTML(id){ if(id==='own') return `<img src="${state.ownImg}" alt="Your photo">`; return PIECES.find(p=>p.id===id).html; }
-function renderPalette(){
- const all = state.ownImg ? [...PIECES,{id:'own',label:'Your photo'}] : PIECES;
- $('#palette').innerHTML = all.map(p=>`<button type="button" role="option" aria-selected="${state.selected===p.id}" aria-label="${esc(p.label)}" data-piece="${p.id}"><div class="piece">${pieceHTML(p.id)}</div></button>`).join('');
-}
-function renderGrid(){
- $('#patchGrid').innerHTML = state.placed.map((p,i)=>`<button type="button" class="${p?'filled':''}" data-cell="${i}" aria-label="${p?'Remove piece from space '+(i+1):'Place piece in space '+(i+1)}">${p?`<div class="piece">${pieceHTML(p)}</div>`:''}</button>`).join('');
-}
-$('#palette').onclick = e => { const b=e.target.closest('[data-piece]'); if(!b)return; state.selected=b.dataset.piece; renderPalette(); };
-$('#patchGrid').onclick = e => { const b=e.target.closest('[data-cell]'); if(!b)return; const i=+b.dataset.cell;
- if (state.placed[i]) state.placed[i]=null; else if (state.selected) state.placed[i]=state.selected; renderGrid(); };
-$('#ownImage').onchange = e => { const f=e.target.files[0]; if(!f)return; if(state.ownImg) URL.revokeObjectURL(state.ownImg); state.ownImg=URL.createObjectURL(f); state.selected='own'; renderPalette(); };
 
 // permissions
 const PERMS = [['story','Your written story'],['audio','Your recording'],['images','Your patch and images']];
@@ -201,7 +173,7 @@ function renderReview(){
  $('#reviewBox').innerHTML = `<div><b>Memory of:</b> ${esc(mem)}${f.get('year')?' · '+esc(f.get('year')):''}</div>
   <div><b>Story:</b> ${f.get('story') ? esc(f.get('story')).replace(/\n/g,'<br>') : '<span class="small">No written story</span>'}</div>
   <div><b>Recording:</b> ${state.audioURL?`<audio controls src="${state.audioURL}"></audio>`:'<span class="small">None</span>'}</div>
-  <div><b>Patch:</b> ${state.placed.some(Boolean)?`<div class="patch-grid mini">${state.placed.map(p=>`<div>${p?`<div class="piece">${pieceHTML(p)}</div>`:''}</div>`).join('')}</div>`:'<span class="small">No patch made</span>'}</div>
+  <div><b>Patch:</b> ${Collage.made()?`<img class="patch-thumb" src="${Collage.dataURL()}" alt="Your patch">`:'<span class="small">No patch made</span>'}</div>
   <div><b>Permissions:</b> story: ${permLabel(f.get('perm-story'))}; recording: ${permLabel(f.get('perm-audio'))}; images: ${permLabel(f.get('perm-images'))}</div>
   <div><b>Credit:</b> ${esc(credit)}</div>`;
 }
@@ -211,10 +183,10 @@ $('#nextBtn').onclick = () => {
 };
 $('#backBtn').onclick = () => { if(state.step>0){state.step--; renderStep();} };
 function resetTell(){
- $('#tellForm').reset(); state.step=0; state.memories.clear(); state.placed.fill(null); state.selected=null;
+ $('#tellForm').reset(); state.step=0; state.memories.clear(); Collage.reset();
  if(state.audioURL){URL.revokeObjectURL(state.audioURL); state.audioURL=null;} $('#recPlayback').hidden=true; $('#recStatus').textContent='Not recording'; $('#recBtn').textContent='Start recording';
  $('#tellForm').hidden=false; $('#stepper').hidden=false; $('#thanks').hidden=true; $('#creditNameWrap').hidden=false;
- renderChips(); renderPalette(); renderGrid(); renderStep();
+ renderChips(); renderStep();
 }
 $('#againBtn').onclick = resetTell;
 
