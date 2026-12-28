@@ -37,7 +37,7 @@ function square(it, idx){
  const st = it.type==='person' ? `<span class="status ${it.status}">${it.status==='Lead'?'lead':it.status.toLowerCase()}</span>` : '';
  return `<button class="sq ${floral?'floral':''} ${fringe?'fringe':''}" data-id="${it.id}" aria-label="Open patch: ${esc(it.name)}, ${esc(it.type==='person'?it.role:it.kind)}">
   ${floral?floralSVG:''}${st}${art}
-  <span class="tag"><b>${esc(it.name)}</b><small>${esc(it.type==='person'?it.role:it.kind)} · ${esc(it.era)}</small></span></button>`;
+  <span class="tag"><b>${esc(it.name)}</b><small>${esc(it.era)}</small></span></button>`;
 }
 function renderQuilt(){
  const t=$('#fType').value,d=$('#fDecade').value,c=$('#fCity').value,s=$('#fStatus').value,q=$('#fSearch').value.trim().toLowerCase();
