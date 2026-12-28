@@ -225,3 +225,6 @@ button.cq-block{cursor:pointer;border-style:dashed}
 .maker>img{flex:1 1 240px;max-width:360px;width:100%;height:auto;align-self:flex-start}
 .maker>div{flex:2 1 260px;min-width:0}
 .maker audio{width:100%;margin:8px 0}
+/* long names such as Emancipation shrink to fit their square instead of breaking */
+.panel{container-type:inline-size}
+.panel b{font-size:min(1rem,13.5cqw)}
