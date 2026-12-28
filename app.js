@@ -43,7 +43,7 @@ function fabric(it){
 function square(it){
  const label = it.type==='person' ? (it.status==='Lead'?'lead':it.status.toLowerCase()) : it.kind.toLowerCase();
  return `<button class="sq f-${fabric(it)} ${it.type}" data-id="${it.id}" aria-label="Open patch: ${esc(it.name)}, ${esc(it.type==='person'?it.role:it.kind)}, ${FAB[fabric(it)]} frame">
-  <span class="panel"><span class="status ${it.type==='person'?it.status:''}">${esc(label)}</span>${window.SKETCHES[it.id]?`<img class="sq-art" src="${esc(window.SKETCHES[it.id].thumb||window.SKETCHES[it.id].file)}" alt="">`:''}<b>${esc(it.name)}</b><small>${esc(it.era)}</small></span></button>`;
+  <span class="panel"><span class="status ${it.type==='person'?it.status:''}">${esc(label)}</span>${window.SKETCHES[it.id]?`<img class="sq-art" src="${esc(window.SKETCHES[it.id].file)}" alt="">`:''}<b>${esc(it.name)}</b><small>${esc(it.era)}</small></span></button>`;
 }
 const medallion = `<div class="medallion"><div><p class="step-tag">The center of the quilt</p>
  <h3>Where music became sanctuary</h3>
