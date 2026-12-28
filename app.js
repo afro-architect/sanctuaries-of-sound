@@ -81,9 +81,27 @@ function placeholderArt(it){
 }
 function narration(it){
  return `<div class="narr"><b>Listen</b><p class="small">Placeholder narration in an AI voice (Voice 3, Gemini Gacrux), not this DJ speaking.</p>
-  <audio controls preload="none" src="audio/${it.id}.mp3" aria-label="Narration about ${esc(it.name)}"></audio>
+  <div class="player"><audio preload="metadata" src="audio/${it.id}.mp3"></audio>
+  <button type="button" class="play" aria-label="Play narration about ${esc(it.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5l12 7-12 7z"/><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+  <div class="wave"><div class="bars" aria-hidden="true">${window.PEAKS[it.id].map(h=>`<i style="height:${h}%"></i>`).join('')}</div>
+  <input type="range" class="seek" min="0" max="100" step="0.1" value="0" aria-label="Position in narration"></div>
+  <span class="time">0:00</span></div>
   <details><summary>Read the transcript</summary><p>${esc(window.NARRATION[it.id])}</p></details></div>`;
 }
+// narration player in the quilt's colors
+const clock = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const fillWave = (p, pct) => p.querySelectorAll('.bars i').forEach((bar,i,all) => bar.classList.toggle('on', i/all.length*100 < pct));
+function paintPlayer(e){
+ const au = e.target; if (au.tagName!=='AUDIO') return;
+ const p = au.closest('.player'), d = au.duration || 0, seek = p.querySelector('.seek'), pct = d ? au.currentTime/d*100 : 0;
+ p.classList.toggle('playing', !au.paused && !au.ended);
+ p.querySelector('.play').setAttribute('aria-label', (au.paused?'Play':'Pause')+' narration');
+ seek.value = pct; fillWave(p, pct);
+ p.querySelector('.time').textContent = clock(au.currentTime) + (d ? ' / '+clock(d) : '');
+}
+['loadedmetadata','timeupdate','play','pause','ended'].forEach(t => $('#dlgBody').addEventListener(t, paintPlayer, true));
+$('#dlgBody').addEventListener('click', e => { const b = e.target.closest('.play'); if (!b) return; const au = b.parentElement.querySelector('audio'); au.paused ? au.play().catch(()=>{ b.parentElement.querySelector('.time').textContent='Could not play'; }) : au.pause(); });
+$('#dlgBody').addEventListener('input', e => { if (!e.target.matches('.seek')) return; const au = e.target.closest('.player').querySelector('audio'); if (au.duration) au.currentTime = e.target.value/100*au.duration; fillWave(e.target.closest('.player'), +e.target.value); });
 function openPatch(id){
  const it = items.find(i => i.id === id);
  const rows = [];
