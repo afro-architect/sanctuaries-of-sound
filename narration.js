@@ -2,7 +2,7 @@
 window.NARRATION = {
  "page-hodel": "Page Hodel. A pioneering lesbian DJ, whose sets and parties brought multiracial queer communities together, at rooms like Club Q, The Box, and the White Horse. Were you there? Share a memory.",
  "olga-t": "DJ Olga T. A Puerto Rican DJ raised in San Francisco, and a longtime Mango resident, blending Latin music, hip-hop, reggae, dancehall, and R and B. Were you there? Share a memory.",
- "lady-ryan": "Lady Ryan. An Oakland DJ and co-founder of Soulovely, sustaining soulful dance floors for queer and trans people of color. Were you there? Share a memory.",
+ "lady-ryan": "DJ LadyRyan. An Oakland DJ and co-founder of Soulovely, sustaining soulful dance floors for queer and trans people of color. Were you there? Share a memory.",
  "emancipation": "DJ Emancipation. An Afro-Arab DJ and cultural worker, who connects diasporic sounds with the joy and collective release of queer and trans people of color. Were you there? Share a memory.",
  "chico-chi": "Chico Chi. A queer, nonbinary, transmasculine DJ and producer, whose Oakland-rooted work builds spaces for queer and trans people of color. Were you there? Share a memory.",
  "charles-hawthorne": "Charles Hawthorne. A contemporary Oakland DJ, connected to queer nightlife and inclusive dance-floor culture. We are still confirming details. Were you there? Share a memory.",
