@@ -189,3 +189,5 @@ fieldset.sub legend{font-weight:600;padding:0 6px}
 .story{width:150px;display:block;margin:0 0 12px}
 a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}a.btn.primary{color:#fff}
 #view-share .paper .btn{margin:0 6px 8px 0}
+.nom-summary{overflow-wrap:anywhere;white-space:pre-line}
+#nomDone .btn{margin:0 6px 8px 0}

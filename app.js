@@ -200,6 +200,25 @@ function resetTell(){
 }
 $('#againBtn').onclick = resetTell;
 
+/* ---------- nominate ---------- */
+const nom = $('#nomForm'); let nomText = '';
+const nomShow = done => { nom.hidden = done; $('#nomDone').hidden = !done; };
+nom.onsubmit = e => {
+ e.preventDefault();
+ const f = new FormData(nom);
+ const rows = [['DJ','dj'],['Why this lineage','why'],['Where or when','where'],['Public link','link'],['OK to name them because','basis'],['Nominated by','from']]
+  .map(([l,k]) => [l, (f.get(k)||'').trim()]).filter(r => r[1]);
+ $('#nomSummary').innerHTML = rows.map(([l,v]) => `<p><b>${l}:</b> ${esc(v)}</p>`).join('');
+ nomText = 'Sanctuaries of Sound nomination\n\n' + rows.map(([l,v]) => `${l}: ${v}`).join('\n');
+ nomShow(true); $('#nomDone').focus();
+};
+$('#nomSave').onclick = () => {
+ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([nomText],{type:'text/plain'}));
+ a.download = 'sanctuaries-of-sound-nomination.txt'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('#nomEdit').onclick = () => nomShow(false);
+$('#nomAgain').onclick = () => { nom.reset(); nomShow(false); };
+
 /* ---------- share ---------- */
 // Swap this (and regenerate qr.png and story-card.png) when the public address is live.
 const SHARE_URL = 'https://www.perplexity.ai/computer/a/sanctuaries-of-sound-_wHss_E5SBWE5OKlStPSMA';

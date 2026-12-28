@@ -27,6 +27,7 @@
   <li><button data-view="people"><span class="dot"></span>DJs &amp; people</button></li>
   <li><button data-view="places"><span class="dot"></span>Venues &amp; parties</button></li>
   <li><button data-view="tell" class="cta"><span class="dot"></span>Share a memory</button></li>
+  <li><button data-view="nominate"><span class="dot"></span>Nominate a DJ</button></li>
   <li><button data-view="lineage"><span class="dot"></span>Quilt lineage</button></li>
   <li><button data-view="care"><span class="dot"></span>Consent &amp; care</button></li>
   <li><button data-view="fieldwork"><span class="dot"></span>Fieldwork &amp; roadmap</button></li>
@@ -159,6 +160,40 @@
    <h3>Thank you for trusting us with this</h3>
    <p>In the full archive, your memory would go to a private review queue. A volunteer would read it, check the permissions you chose, and reach out if you left contact details. In this prototype it was not sent anywhere.</p>
    <button class="btn" id="againBtn">Share another memory</button>
+  </div>
+ </section>
+
+ <!-- NOMINATE -->
+ <section class="view" id="view-nominate" hidden aria-labelledby="h-nom">
+  <div class="view-head">
+   <p class="step-tag">Lift someone up</p>
+   <h2 id="h-nom">Nominate a DJ</h2>
+   <p class="lede">Who is carrying this lineage forward? Name a queer BIPOC DJ, emerging or established. Each DJ is honored as themselves, so no club or crew is needed.</p>
+   <p class="notice"><b>Still in progress:</b> nominations are not sent or stored yet. You can save a copy of yours. Collecting them comes with the private review database, and there is no date for that yet.</p>
+  </div>
+  <form id="nomForm">
+   <label class="field">DJ name<input name="dj" type="text" required></label>
+   <label class="field">Why do you see them in this lineage?<textarea name="why" rows="5" required></textarea></label>
+   <label class="field">Where or when have you heard them? (optional)<input name="where" type="text"></label>
+   <label class="field">A public link to their mixes or page (optional)<input name="link" type="url" placeholder="https://"></label>
+   <fieldset class="sub">
+    <legend>How do you know it is OK to name them as queer and BIPOC?</legend>
+    <p class="small">Please do not guess. If none of these is true, ask them first.</p>
+    <label class="radio"><input type="radio" name="basis" value="I am this DJ" required> I am this DJ</label>
+    <label class="radio"><input type="radio" name="basis" value="They told me I can nominate them"> They told me I can nominate them</label>
+    <label class="radio"><input type="radio" name="basis" value="They describe themselves this way publicly"> They describe themselves this way publicly</label>
+   </fieldset>
+   <label class="field">Your name (optional)<input name="from" type="text"></label>
+   <p class="what-next">Next: look over your nomination. In the full archive, nobody is listed until they have said yes.</p>
+   <button type="submit" class="btn primary">Review nomination</button>
+  </form>
+  <div id="nomDone" class="thanks" hidden tabindex="-1">
+   <h3>Your nomination</h3>
+   <div id="nomSummary" class="nom-summary"></div>
+   <p>It has not been sent anywhere. Save a copy to keep it.</p>
+   <button type="button" class="btn primary" id="nomSave">Save a copy</button>
+   <button type="button" class="btn" id="nomEdit">Edit</button>
+   <button type="button" class="btn ghost" id="nomAgain">Nominate another DJ</button>
   </div>
  </section>
 
