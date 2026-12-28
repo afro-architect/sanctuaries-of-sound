@@ -10,6 +10,14 @@ const items = [
  ...A.places.map(p => ({...p, type:'place', status: p.kind}))
 ];
 
+// Phones list cards oldest first, by the year each era starts. Undated cards go last.
+const phone = window.matchMedia('(max-width:860px)');
+function startYear(it){
+ const m = it.era.match(/(late )?((?:19|20)\d\d)/);
+ return m ? +m[2] + (m[1] ? 7 : 0) : 9999;
+}
+const byYear = list => [...list].sort((a,b) => startYear(a) - startYear(b));
+
 /* ---------- navigation ---------- */
 const nav = $('#sidenav'), scrim = $('#scrim'), menuBtn = $('#menuBtn');
 function closeMenu(){ nav.classList.remove('open'); scrim.hidden = true; menuBtn.setAttribute('aria-expanded','false'); }
@@ -51,7 +59,8 @@ function renderQuilt(){
  const p=list.filter(i=>i.type==='person'), v=list.filter(i=>i.type==='place'), mix=[];
  while(p.length||v.length){ if(p.length)mix.push(p.shift()); if(p.length)mix.push(p.shift()); if(v.length)mix.push(v.shift()); }
  const whole = mix.length===items.length;
- $('#quilt').innerHTML = mix.length ? (whole?medallion:'') + mix.map(square).join('') :
+ const shown = phone.matches ? byYear(mix) : mix;
+ $('#quilt').innerHTML = mix.length ? (whole?medallion:'') + shown.map(square).join('') :
   `<div class="empty"><p>No blocks match yet. That might be a gap in the archive.</p><button class="btn" data-view="tell">Share a memory that fills it</button></div>`;
  $('#quiltCount').textContent = `${mix.length} of ${items.length} blocks`;
 }
@@ -138,6 +147,14 @@ $('#peopleList').innerHTML = A.people.map(p => `<article class="card"><div><span
 $('#placesList').innerHTML = A.places.map(p => `<article class="card"><div><span class="pill Context">${esc(p.kind)}</span></div>
  <h3>${esc(p.name)}</h3><p>${esc(p.bio)}</p><p class="meta">${esc(p.era)} · ${esc(p.hood)}</p>
  <button class="btn" data-open-card="${p.id}">Open patch</button></article>`).join('');
+function orderCards(){
+ [['#peopleList',A.people],['#placesList',A.places]].forEach(([sel,list]) => {
+  const box = $(sel);
+  (phone.matches ? byYear(list) : list).forEach(x => box.append(box.querySelector(`[data-open-card="${x.id}"]`).closest('.card')));
+ });
+}
+orderCards();
+phone.addEventListener('change', () => { orderCards(); renderQuilt(); });
 document.querySelectorAll('[data-open-card]').forEach(b => b.onclick = () => openPatch(b.dataset.openCard));
 $('#leadList').innerHTML = A.people.filter(p=>p.status==='Lead').map(p=>`<li><b>${esc(p.name)}:</b> ${esc(p.next)}</li>`).join('');
 
@@ -195,13 +212,27 @@ function renderReview(){
   <div><b>Permissions:</b> story: ${permLabel(f.get('perm-story'))}; recording: ${permLabel(f.get('perm-audio'))}; images: ${permLabel(f.get('perm-images'))}</div>
   <div><b>Credit:</b> ${esc(credit)}</div>`;
 }
+async function sendMemory(){
+ const f = new FormData($('#tellForm')), say = t => $('#tellStatus').textContent = t;
+ const story = (f.get('story')||'').trim(), permission = f.get('perm-story');
+ if (permission==='none') return say('You chose "Do not keep" for your story, so nothing was sent.');
+ if (!story) return say('Add a written story to send. Recordings and patches cannot be sent yet.');
+ const anon = f.get('credit')==='anon';
+ $('#nextBtn').disabled = $('#backBtn').disabled = true; say('Sending…');
+ try {
+  await window.sendToSheet({type:'memory', memory_of:[...state.memories, f.get('other')].filter(Boolean).join(', '), year:f.get('year'),
+   story, permission, credit:f.get('credit'), credit_name:anon?'':f.get('creditName'), contact:f.get('contact')});
+  say(''); $('#tellForm').hidden=true; $('#stepper').hidden=true; $('#thanks').hidden=false;
+ } catch(e){ say(window.sendProblem(e)); }
+ $('#nextBtn').disabled = $('#backBtn').disabled = false;
+}
 $('#nextBtn').onclick = () => {
- if (state.step < STEPS-1){ state.step++; renderStep(); $('#h-tell').scrollIntoView({block:'start'}); }
- else { $('#tellForm').hidden=true; $('#stepper').hidden=true; $('#thanks').hidden=false; }
+ if (state.step < STEPS-1){ state.step++; $('#tellStatus').textContent=''; renderStep(); $('#h-tell').scrollIntoView({block:'start'}); }
+ else sendMemory();
 };
 $('#backBtn').onclick = () => { if(state.step>0){state.step--; renderStep();} };
 function resetTell(){
- $('#tellForm').reset(); state.step=0; state.memories.clear(); Collage.reset();
+ $('#tellForm').reset(); $('#tellStatus').textContent=''; state.step=0; state.memories.clear(); Collage.reset();
  if(state.audioURL){URL.revokeObjectURL(state.audioURL); state.audioURL=null;} $('#recPlayback').hidden=true; $('#recStatus').textContent='Not recording'; $('#recBtn').textContent='Start recording';
  $('#tellForm').hidden=false; $('#stepper').hidden=false; $('#thanks').hidden=true; $('#creditNameWrap').hidden=false;
  renderChips(); renderStep();
@@ -209,7 +240,11 @@ function resetTell(){
 $('#againBtn').onclick = resetTell;
 
 /* ---------- nominate ---------- */
-const nom = $('#nomForm'); let nomText = '';
+const nom = $('#nomForm'); let nomText = '', nomData = null;
+function nomState(sent){
+ $('#nomSend').hidden = $('#nomEdit').hidden = sent; $('#nomSend').disabled = $('#nomEdit').disabled = $('#nomAgain').disabled = false;
+ $('#nomStatus').textContent = sent ? 'Sent to the private review queue. Save a copy if you want one.' : 'Not sent yet. Check it over, then send.';
+}
 const nomShow = done => { nom.hidden = done; $('#nomDone').hidden = !done; };
 nom.onsubmit = e => {
  e.preventDefault();
@@ -218,7 +253,13 @@ nom.onsubmit = e => {
   .map(([l,k]) => [l, (f.get(k)||'').trim()]).filter(r => r[1]);
  $('#nomSummary').innerHTML = rows.map(([l,v]) => `<p><b>${l}:</b> ${esc(v)}</p>`).join('');
  nomText = 'Sanctuaries of Sound nomination\n\n' + rows.map(([l,v]) => `${l}: ${v}`).join('\n');
+ nomData = {type:'nomination', ...Object.fromEntries(f)}; nomState(false);
  nomShow(true); $('#nomDone').focus();
+};
+$('#nomSend').onclick = async () => {
+ $('#nomSend').disabled = $('#nomEdit').disabled = $('#nomAgain').disabled = true; $('#nomStatus').textContent = 'Sending…';
+ try { await window.sendToSheet(nomData); nomState(true); }
+ catch(e){ nomState(false); $('#nomStatus').textContent = window.sendProblem(e); }
 };
 $('#nomSave').onclick = () => {
  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([nomText],{type:'text/plain'}));

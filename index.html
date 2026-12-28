@@ -33,7 +33,7 @@
   <li><button data-view="fieldwork"><span class="dot"></span>Fieldwork &amp; roadmap</button></li>
   <li><button data-view="share"><span class="dot"></span>Share this quilt</button></li>
  </ul>
- <p class="proto-note">Prototype. Nothing you type or record here leaves your device.</p>
+ <p class="proto-note">Work in progress. Nominations and written memories are sent only when you press send. Recordings and patches stay on your device.</p>
 </nav>
 <div class="scrim" id="scrim" hidden></div>
 
@@ -86,7 +86,7 @@
   <div class="view-head">
    <p class="step-tag" id="tellStepTag">Step 1 of 5</p>
    <h2 id="h-tell">Share a memory</h2>
-   <p class="lede">No account needed. Take your time; you can skip any question. In this prototype, nothing is sent or saved anywhere.</p>
+   <p class="lede">No account needed. Take your time. Nothing is sent until you press send at the last step. Recordings and patches cannot be sent yet.</p>
   </div>
   <ol class="stepper" id="stepper" aria-label="Steps">
    <li>Choose</li><li>Tell</li><li>Patch</li><li>Permissions</li><li>Review</li>
@@ -170,6 +170,8 @@
     <legend>Review your contribution</legend>
     <p class="ask">This is what a reviewer would see. Nothing is published until a person reviews it with care.</p>
     <div id="reviewBox" class="review"></div>
+    <p class="small">Sending shares your written story, the details and permissions above, and your contact if you gave one. It goes to a private Google Sheet for review.</p>
+    <p id="tellStatus" class="send-status" aria-live="polite"></p>
    </fieldset>
 
    <div class="step-nav">
@@ -179,7 +181,8 @@
   </form>
   <div id="thanks" class="thanks" hidden>
    <h3>Thank you for trusting us with this</h3>
-   <p>In the full archive, your memory would go to a private review queue. A volunteer would read it, check the permissions you chose, and reach out if you left contact details. In this prototype it was not sent anywhere.</p>
+   <p>Your written memory is in the private review queue. It will be read, and your permissions checked, before anything is shared. Recordings and patches were not sent.</p>
+   <p>To remove or change it later, email <a href="mailto:theafroarchitect@gmail.com?subject=Sanctuaries%20of%20Sound%20removal%20request">theafroarchitect@gmail.com</a>.</p>
    <button class="btn" id="againBtn">Share another memory</button>
   </div>
  </section>
@@ -190,7 +193,7 @@
    <p class="step-tag">Lift someone up</p>
    <h2 id="h-nom">Nominate a DJ</h2>
    <p class="lede">Who is carrying this lineage forward? Name a queer BIPOC DJ, emerging or established. Each DJ is honored as themselves, so no club or crew is needed.</p>
-   <p class="notice"><b>Still in progress:</b> nominations are not sent or stored yet. You can save a copy of yours. Collecting them comes with the private review database, and there is no date for that yet.</p>
+   <p class="notice"><b>Private review:</b> nominations go to a private Google Sheet. Nothing is published automatically.</p>
   </div>
   <form id="nomForm">
    <label class="field">DJ name<input name="dj" type="text" required></label>
@@ -205,14 +208,17 @@
     <label class="radio"><input type="radio" name="basis" value="They describe themselves this way publicly"> They describe themselves this way publicly</label>
    </fieldset>
    <label class="field">Your name (optional)<input name="from" type="text"></label>
+   <label class="hp" aria-hidden="true">Leave this empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
    <p class="what-next">Next: look over your nomination. In the full archive, nobody is listed until they have said yes.</p>
    <button type="submit" class="btn primary">Review nomination</button>
   </form>
   <div id="nomDone" class="thanks" hidden tabindex="-1">
    <h3>Your nomination</h3>
    <div id="nomSummary" class="nom-summary"></div>
-   <p>It has not been sent anywhere. Save a copy to keep it.</p>
-   <button type="button" class="btn primary" id="nomSave">Save a copy</button>
+   <p id="nomStatus" class="send-status" aria-live="polite"></p>
+   <p class="small">To remove or change a nomination after sending, email <a href="mailto:theafroarchitect@gmail.com?subject=Sanctuaries%20of%20Sound%20removal%20request">theafroarchitect@gmail.com</a>.</p>
+   <button type="button" class="btn primary" id="nomSend">Send for review</button>
+   <button type="button" class="btn" id="nomSave">Save a copy</button>
    <button type="button" class="btn" id="nomEdit">Edit</button>
    <button type="button" class="btn ghost" id="nomAgain">Nominate another DJ</button>
   </div>
@@ -240,7 +246,7 @@
    <p class="step-tag">Pass it on</p>
    <h2 id="h-share">Share this quilt</h2>
    <p class="lede">Send it to someone who was on those dance floors, or print the code to sit beside the physical quilt.</p>
-   <p class="notice"><b>Work in progress:</b> this is a draft. Anyone with the link can see it, and memories and nominations are not collected yet.</p>
+   <p class="notice"><b>Work in progress:</b> this is a draft. Anyone with the link can see it, and recordings and patches are not collected yet.</p>
   </div>
   <div class="field-cols">
    <article class="paper"><h3>QR code</h3><p>Point a phone camera at the code.</p><img class="qr" src="qr.png" alt="QR code linking to Sanctuaries of Sound"><a class="btn" href="qr.png" download="sanctuaries-of-sound-qr.png">Save QR code</a></article>
@@ -262,7 +268,7 @@
   <div class="care-grid">
    <article><h3>Nothing goes live on its own</h3><p>Every submission waits in a private queue until a person reviews it. Raw submissions are never published automatically.</p></article>
    <article><h3>You choose, piece by piece</h3><p>Text, audio and images each get their own permission: public, credited, anonymous, or kept private for the archive only.</p></article>
-   <article><h3>You can take it back</h3><p>You can ask for your contribution to be removed at any time.</p></article>
+   <article><h3>You can take it back</h3><p>You can ask for your contribution to be removed or corrected at any time. Email <a href="mailto:theafroarchitect@gmail.com?subject=Sanctuaries%20of%20Sound%20removal%20request">theafroarchitect@gmail.com</a>.</p></article>
    <article><h3>Everyone can read it</h3><p>Recordings get transcripts. Images get descriptions and credits.</p></article>
    <article><h3>Rights are tracked</h3><p>A person who uploads an album cover or photo may not own its reproduction rights. We record who made each image and its permission status.</p></article>
    <article><h3>Kept safe over time</h3><p>Backups, a clear retention policy, and a preservation plan, because free storage tiers are not a plan.</p></article>
@@ -295,7 +301,7 @@
      <li><b>Phase 4</b> Long-term preservation, exports, oral-history partnerships, recurring backups.</li>
     </ol>
     <h3>Where it lives</h3>
-    <p>Public site and curated JSON directory on GitHub Pages. Private submissions in Supabase, with larger media moving to Cloudflare R2 as the archive grows. Raw recordings never go in the public repository.</p>
+    <p>Public site and curated JSON directory on GitHub Pages. Private nominations and written memories in a Google Sheet. Recordings and patches are still to come, with no date yet. Raw recordings never go in the public repository.</p>
    </article>
    
   </div>
@@ -314,6 +320,7 @@
 <script src="sketches.js"></script>
 <script src="collage.js"></script>
 <script src="peaks.js"></script>
+<script src="send.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

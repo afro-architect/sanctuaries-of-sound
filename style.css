@@ -198,3 +198,6 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 .wave:has(.seek:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
 .time{flex:none;font:700 .78rem var(--mono);color:#f4eee2}
 @media (max-width:600px){.player{gap:8px;padding-right:12px}.bars{gap:2px}.bars i:nth-child(even){display:none}.time{font-size:.68rem}}
+
+.hp{position:absolute;left:-9999px}
+.send-status{font-weight:600;min-height:1.4em}
