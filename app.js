@@ -202,7 +202,7 @@ $('#againBtn').onclick = resetTell;
 
 /* ---------- share ---------- */
 // Swap this (and regenerate qr.png and story-card.png) when the public address is live.
-const SHARE_URL = 'https://www.perplexity.ai/computer/a/sanctuary-in-sound-_wHss_E5SBWE5OKlStPSMA';
+const SHARE_URL = 'https://www.perplexity.ai/computer/a/sanctuaries-of-sound-_wHss_E5SBWE5OKlStPSMA';
 const SHARE_TEXT = 'Sanctuaries of Sound: a community quilt for queer BIPOC DJs and the Bay Area dance floors that held us.';
 $('#shareUrl').value = SHARE_URL;
 $('#emailBtn').href = 'mailto:?subject=' + encodeURIComponent('Sanctuaries of Sound') + '&body=' + encodeURIComponent(SHARE_TEXT + '\n\n' + SHARE_URL);
