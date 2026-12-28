@@ -30,7 +30,7 @@ decades.forEach(d => $('#fDecade').insertAdjacentHTML('beforeend', `<option>${d}
 
 function square(it, idx){
  const floral = idx % 2 === 1;
- const fringe = idx % 7 === 3;
+ const fringe = false;
  let art = '';
  if (it.type === 'person') art = `<div class="rec"><span class="ini">${esc(initials(it.name))}</span></div>`;
  else art = `<div class="place-word">${it.name.split(/\s+/).map(w=>`<span>${esc(w)}</span>`).join('')}</div>`;
