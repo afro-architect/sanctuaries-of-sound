@@ -164,7 +164,13 @@ document.querySelectorAll('[data-open-card]').forEach(b => b.onclick = () => ope
 $('#leadList').innerHTML = A.people.filter(p=>p.status==='Lead').map(p=>`<li><b>${esc(p.name)}:</b> ${esc(p.next)}</li>`).join('');
 
 /* ---------- tell a story ---------- */
-const state = { step:0, memories:new Set(), audioURL:null };
+const state = { step:0, memories:new Set(), audioURL:null, audio:null };
+const MAX_MB = 30, mFiles = $('#mFiles');
+const picked = () => [...mFiles.files];
+const filesProblem = () => picked().length > 3 ? 'Please choose 3 files or fewer.'
+ : picked().some(f => f.size > MAX_MB*1048576) ? `Each file needs to be ${MAX_MB} MB or smaller.`
+ : picked().some(f => !/^(video|audio)\//.test(f.type)) ? 'Please choose video or audio files.' : '';
+mFiles.onchange = () => $('#mFileStatus').textContent = filesProblem() || picked().map(f => f.name).join(', ');
 const STEPS = 5;
 function renderChips(){
  const names = [...A.people.map(p=>p.name), ...A.places.map(p=>p.name)];
@@ -175,7 +181,7 @@ $('#promptList').innerHTML = A.prompts.map(p=>`<button type="button">${esc(p)}</
 $('#promptList').onclick = e => { const b=e.target.closest('button'); if(!b)return; const ta=document.querySelector('[name=story]'); ta.value += (ta.value?'\n\n':'') + b.textContent + '\n'; ta.focus(); };
 
 // permissions
-const PERMS = [['story','Your written story'],['audio','Your recording'],['images','Your patch and images']];
+const PERMS = [['story','Your written story'],['audio','Your recording, audio and video'],['images','Your patch and images']];
 $('#permRows').innerHTML = PERMS.map(([k,l])=>`<div class="perm-row"><h4>${l}</h4><div class="opts">
  ${[['public','Public, with credit'],['anon','Public, anonymous'],['archive','Archive only, not public'],['none','Do not keep']].map(([v,t],i)=>`<label class="radio"><input type="radio" name="perm-${k}" value="${v}" ${i===2?'checked':''}> ${t}</label>`).join('')}
  </div></div>`).join('');
@@ -190,7 +196,7 @@ $('#recBtn').onclick = async () => {
   rec = new MediaRecorder(stream); chunks=[];
   rec.ondataavailable = e => chunks.push(e.data);
   rec.onstop = () => { stream.getTracks().forEach(t=>t.stop()); if(state.audioURL)URL.revokeObjectURL(state.audioURL);
-   state.audioURL = URL.createObjectURL(new Blob(chunks,{type:rec.mimeType})); const a=$('#recPlayback'); a.src=state.audioURL; a.hidden=false;
+   state.audio = new Blob(chunks,{type:rec.mimeType}); state.audioURL = URL.createObjectURL(state.audio); const a=$('#recPlayback'); a.src=state.audioURL; a.hidden=false;
    $('#recBtn').textContent='Record again'; $('#recBtn').classList.remove('on'); $('#recStatus').textContent='Recording saved in this tab. Play it back below.'; };
   rec.start(); $('#recBtn').textContent='Stop recording'; $('#recBtn').classList.add('on'); $('#recStatus').textContent='Recording…';
  }catch(err){ $('#recStatus').textContent='The microphone is not available here. You can write your memory instead.'; }
@@ -213,22 +219,39 @@ function renderReview(){
  $('#reviewBox').innerHTML = `<div><b>Memory of:</b> ${esc(mem)}${f.get('year')?' · '+esc(f.get('year')):''}</div>
   <div><b>Story:</b> ${f.get('story') ? esc(f.get('story')).replace(/\n/g,'<br>') : '<span class="small">No written story</span>'}</div>
   <div><b>Recording:</b> ${state.audioURL?`<audio controls src="${state.audioURL}"></audio>`:'<span class="small">None</span>'}</div>
+  <div><b>Files:</b> ${picked().length ? esc(picked().map(f=>f.name).join(', ')) : '<span class="small">None</span>'}</div>
   <div><b>Patch:</b> ${Collage.made()?`<img class="patch-thumb" src="${Collage.dataURL()}" alt="Your patch">`:'<span class="small">No patch made</span>'}</div>
   <div><b>Permissions:</b> story: ${permLabel(f.get('perm-story'))}; recording: ${permLabel(f.get('perm-audio'))}; images: ${permLabel(f.get('perm-images'))}</div>
   <div><b>Credit:</b> ${esc(credit)}</div>`;
 }
 async function sendMemory(){
  const f = new FormData($('#tellForm')), say = t => $('#tellStatus').textContent = t;
- const story = (f.get('story')||'').trim(), permission = f.get('perm-story');
- if (permission==='none') return say('You chose "Do not keep" for your story, so nothing was sent.');
- if (!story) return say('Add a written story to send. Recordings and patches cannot be sent yet.');
+ const permission = f.get('perm-story'), story = permission==='none' ? '' : (f.get('story')||'').trim();
+ const files = [];
+ if (f.get('perm-audio')!=='none'){
+  picked().forEach(x => files.push({blob:x, name:x.name, permission:f.get('perm-audio')}));
+  if (state.audio) files.push({blob:state.audio, name:'recording', permission:f.get('perm-audio')});
+ }
+ if (f.get('perm-images')!=='none' && Collage.made()) files.push({blob:await (await fetch(Collage.dataURL())).blob(), name:'patch.png', permission:f.get('perm-images')});
+ if (!story && !files.length) return say('There is nothing to send yet. Add a story, a patch, a recording or a file, and check your permissions.');
+ if (f.get('perm-audio')!=='none' && picked().length){
+  if (filesProblem()) return say(filesProblem());
+  if (!$('#mRights').checked) return say('Go back to "Tell" and confirm you may share your files.');
+ }
  const anon = f.get('credit')==='anon';
  $('#nextBtn').disabled = $('#backBtn').disabled = true; say('Sending…');
+ let sent;
  try {
-  await window.sendToSheet({type:'memory', memory_of:[...state.memories, f.get('other')].filter(Boolean).join(', '), year:f.get('year'),
-   story, permission, credit:f.get('credit'), credit_name:anon?'':f.get('creditName'), contact:f.get('contact')});
-  say(''); $('#tellForm').hidden=true; $('#stepper').hidden=true; $('#thanks').hidden=false;
- } catch(e){ say(window.sendProblem(e)); }
+  sent = await window.sendToSheet({type:'memory', memory_of:[...state.memories, f.get('other')].filter(Boolean).join(', '), year:f.get('year'),
+   story, permission, files:files.length, credit:f.get('credit'), credit_name:anon?'':f.get('creditName'), contact:f.get('contact')});
+ } catch(e){ say(window.sendProblem(e)); $('#nextBtn').disabled = $('#backBtn').disabled = false; return; }
+ let failed = 0;
+ for (const [n,x] of files.entries()){
+  say(`Sending file ${n+1} of ${files.length}. Keep this page open.`);
+  try { await window.sendFile(sent.id, x); } catch { failed++; }
+ }
+ say(''); $('#tellForm').hidden=true; $('#stepper').hidden=true; $('#thanks').hidden=false;
+ $('#thanksFiles').textContent = failed ? `Your details arrived, but ${failed} of ${files.length} files did not. Email us and we will help.` : '';
  $('#nextBtn').disabled = $('#backBtn').disabled = false;
 }
 $('#nextBtn').onclick = () => {
@@ -238,7 +261,7 @@ $('#nextBtn').onclick = () => {
 $('#backBtn').onclick = () => { if(state.step>0){state.step--; renderStep();} };
 function resetTell(){
  $('#tellForm').reset(); $('#tellStatus').textContent=''; state.step=0; state.memories.clear(); Collage.reset();
- if(state.audioURL){URL.revokeObjectURL(state.audioURL); state.audioURL=null;} $('#recPlayback').hidden=true; $('#recStatus').textContent='Not recording'; $('#recBtn').textContent='Start recording';
+ if(state.audioURL){URL.revokeObjectURL(state.audioURL); state.audioURL=null; state.audio=null;} $('#mFileStatus').textContent=''; $('#recPlayback').hidden=true; $('#recStatus').textContent='Not recording'; $('#recBtn').textContent='Start recording';
  $('#tellForm').hidden=false; $('#stepper').hidden=false; $('#thanks').hidden=true; $('#creditNameWrap').hidden=false;
  renderChips(); renderStep();
 }

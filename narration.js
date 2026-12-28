@@ -11,5 +11,6 @@ window.NARRATION = {
  "la-coqui": "DJ La Coqui. Listed as a resident DJ at Mango in 2022. We are still gathering this story. Were you there? Share a memory.",
  "cecil": "DJ Cecil. Named as a collaborator on SKIN, a Bay Area project of deep and spiritual dance music. We are still gathering this story. Were you there? Share a memory.",
  "christie-james": "Christie James. A queer Bay Area radio personality and DJ. We are still gathering this story. Were you there? Share a memory.",
- "club-q-dj": "An unidentified Club Q DJ. An iconic DJ, active about thirty years ago. The name is still to be found. Were you there? Share a memory."
+ "club-q-dj": "An unidentified Club Q DJ. An iconic DJ, active about thirty years ago. The name is still to be found. Were you there? Share a memory.",
+  "lunchboxx": "Lunchboxx. A San Francisco DJ and rapper, and co-founder of the Make Room collective, building dance floors that center Black and Brown people. Were you there? Share a memory."
 };

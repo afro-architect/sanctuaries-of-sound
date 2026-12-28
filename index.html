@@ -27,13 +27,14 @@
   <li><button data-view="people"><span class="dot"></span>DJs &amp; people</button></li>
   <li><button data-view="places"><span class="dot"></span>Venues &amp; parties</button></li>
   <li><button data-view="tell" class="cta"><span class="dot"></span>Share a memory</button></li>
+  <li><button data-view="community"><span class="dot"></span>Community quilt</button></li>
   <li><button data-view="nominate"><span class="dot"></span>Nominate a DJ</button></li>
   <li><button data-view="lineage"><span class="dot"></span>Quilt lineage</button></li>
   <li><button data-view="care"><span class="dot"></span>Consent &amp; care</button></li>
   <li><button data-view="fieldwork"><span class="dot"></span>Fieldwork &amp; roadmap</button></li>
   <li><button data-view="share"><span class="dot"></span>Share this quilt</button></li>
  </ul>
- <p class="proto-note">Work in progress. Nominations and written memories are sent only when you press send. Recordings and patches stay on your device.</p>
+ <p class="proto-note">Work in progress. Nothing is sent until you press send, and nothing is shown until it is approved.</p>
 </nav>
 <div class="scrim" id="scrim" hidden></div>
 
@@ -86,7 +87,7 @@
   <div class="view-head">
    <p class="step-tag" id="tellStepTag">Step 1 of 5</p>
    <h2 id="h-tell">Share a memory</h2>
-   <p class="lede">No account needed. Take your time. Nothing is sent until you press send at the last step. Recordings and patches cannot be sent yet.</p>
+   <p class="lede">No account needed. Take your time. Nothing is sent until you press send at the last step.</p>
   </div>
   <ol class="stepper" id="stepper" aria-label="Steps">
    <li>Choose</li><li>Tell</li><li>Patch</li><li>Permissions</li><li>Review</li>
@@ -114,6 +115,12 @@
       <span id="recStatus" aria-live="polite">Not recording</span>
      </div>
      <audio id="recPlayback" controls hidden></audio>
+    </div>
+    <div class="recorder">
+     <label class="field">Or add video or audio you already have, such as a reel you saved<input type="file" id="mFiles" accept="video/*,audio/*" multiple></label>
+     <p class="small">Up to 3 files, 30 MB each. A private Instagram account is fine: add the saved file, not the link.</p>
+     <p class="small" id="mFileStatus" aria-live="polite"></p>
+     <label class="radio"><input type="checkbox" id="mRights"> I made these files or may share them, and the performer is OK with it.</label>
     </div>
     <p class="what-next">Next: make a small quilt square for your memory.</p>
    </fieldset>
@@ -147,7 +154,7 @@
        <div class="chips" id="cWords"><button type="button" class="chip">feel divine</button><button type="button" class="chip">Joy</button><button type="button" class="chip">wonder</button><button type="button" class="chip">SUNDAY</button><button type="button" class="chip">EL RIO</button><button type="button" class="chip">imagine</button></div></div>
      </div>
     </div>
-    <p class="small">Your files stay on your device. For photos, album covers or artwork made by someone else, note who made them. Owning a copy does not always mean owning the right to share it.</p>
+    <p class="small">Your patch leaves this device only when you press send. For photos, album covers or artwork made by someone else, note who made them. Owning a copy does not always mean owning the right to share it.</p>
     <p class="what-next">Next: decide what can be shared, and how you are credited.</p>
    </fieldset>
 
@@ -170,7 +177,7 @@
     <legend>Review your contribution</legend>
     <p class="ask">This is what a reviewer would see. Nothing is published until a person reviews it with care.</p>
     <div id="reviewBox" class="review"></div>
-    <p class="small">Sending shares your written story, the details and permissions above, and your contact if you gave one. It goes to a private Google Sheet for review.</p>
+    <p class="small">Sending shares your story, patch, recording and files, the details and permissions above, and your contact if you gave one. They go to a private Google Sheet and Drive folder for review. Anything marked "Do not keep" is not sent.</p>
     <p id="tellStatus" class="send-status" aria-live="polite"></p>
    </fieldset>
 
@@ -181,10 +188,26 @@
   </form>
   <div id="thanks" class="thanks" hidden>
    <h3>Thank you for trusting us with this</h3>
-   <p>Your written memory is in the private review queue. It will be read, and your permissions checked, before anything is shared. Recordings and patches were not sent.</p>
+   <p>Your memory is in the private review queue. It will be read, and your permissions checked, before anything is shared.</p>
+   <p class="send-status" id="thanksFiles"></p>
    <p>To remove or change it later, email <a href="mailto:theafroarchitect@gmail.com?subject=Sanctuaries%20of%20Sound%20removal%20request">theafroarchitect@gmail.com</a>.</p>
    <button class="btn" id="againBtn">Share another memory</button>
   </div>
+ </section>
+
+ <!-- COMMUNITY QUILT -->
+ <section class="view" id="view-community" hidden aria-labelledby="h-comm">
+  <div class="view-head">
+   <p class="step-tag">Stitched by all of us</p>
+   <h2 id="h-comm">Community quilt</h2>
+   <p class="lede">Check the artists you want to see. The quilt rearranges itself around your choices, with every approved memory beside its artist.</p>
+  </div>
+  <fieldset class="sub cq-pick"><legend>Featured artists</legend>
+   <div class="cq-list" id="cqList"></div>
+   <button type="button" class="btn" id="cqAll">Check all</button><button type="button" class="btn" id="cqNone">Clear</button>
+  </fieldset>
+  <p class="small" id="cqStatus" aria-live="polite"></p>
+  <div class="cq" id="cq"></div>
  </section>
 
  <!-- NOMINATE -->
@@ -246,7 +269,7 @@
    <p class="step-tag">Pass it on</p>
    <h2 id="h-share">Share this quilt</h2>
    <p class="lede">Send it to someone who was on those dance floors, or print the code to sit beside the physical quilt.</p>
-   <p class="notice"><b>Work in progress:</b> this is a draft. Anyone with the link can see it, and recordings and patches are not collected yet.</p>
+   <p class="notice"><b>Work in progress:</b> this is a draft. Anyone with the link can see it.</p>
   </div>
   <div class="field-cols">
    <article class="paper"><h3>QR code</h3><p>Point a phone camera at the code.</p><img class="qr" src="qr.png" alt="QR code linking to Sanctuaries of Sound"><a class="btn" href="qr.png" download="sanctuaries-of-sound-qr.png">Save QR code</a></article>
@@ -301,7 +324,7 @@
      <li><b>Phase 4</b> Long-term preservation, exports, oral-history partnerships, recurring backups.</li>
     </ol>
     <h3>Where it lives</h3>
-    <p>Public site and curated JSON directory on GitHub Pages. Private nominations and written memories in a Google Sheet. Recordings and patches are still to come, with no date yet. Raw recordings never go in the public repository.</p>
+    <p>Public site and curated JSON directory on GitHub Pages. Private submissions go to a Google Sheet and Drive folder, and only approved, public items appear in the Community quilt. Raw recordings never go in the public repository.</p>
    </article>
    
   </div>
@@ -318,6 +341,7 @@
 <script src="data.js"></script>
 <script src="narration.js"></script>
 <script src="sketches.js"></script>
+<script src="community.js" defer></script>
 <script src="collage.js"></script>
 <script src="peaks.js"></script>
 <script src="send.js"></script>
