@@ -28,6 +28,7 @@
   <li><button data-view="places"><span class="dot"></span>Venues &amp; parties</button></li>
   <li><button data-view="tell" class="cta"><span class="dot"></span>Share a memory</button></li>
   <li><button data-view="lineage"><span class="dot"></span>Quilt lineage</button></li>
+  <li><button data-view="share"><span class="dot"></span>Share this quilt</button></li>
   <li><button data-view="care"><span class="dot"></span>Consent &amp; care</button></li>
   <li><button data-view="fieldwork"><span class="dot"></span>Fieldwork &amp; roadmap</button></li>
  </ul>
@@ -166,14 +167,33 @@
   <div class="view-head">
    <p class="step-tag">Where this quilt comes from</p>
    <h2 id="h-lineage">Quilt lineage</h2>
-   <p class="lede">Draft wording, to be rewritten in the maker's own voice.</p>
+   <p class="lede">The quilts this project grows from. Draft wording, to be rewritten in the maker's own voice.</p>
+  </div>
+  <div class="lineage">
+   <figure class="paper lin"><a href="q-bayview.jpg" target="_blank" rel="noopener" aria-label="View larger: A center held by many frames"><img src="q-bayview.jpg" alt="A red-bordered quilt with a large drawing of the Hunters Point Naval Shipyard crane at the center, surrounded by portraits, posters and archival scenes." loading="lazy"></a><figcaption><h3>A center held by many frames</h3><p>Seen at a BAMFA exhibit last summer. It commemorates the history of Black dockworkers in Bayview Hunters Point, with portraits and documents around a central story.</p><p class="small"><a href="https://nmwa.org/press/routed-west-twentieth-century-african-american-quilts-in-california/" target="_blank" rel="noopener">United We Win! (2024)</a> by Stacey Carter and William Rhodes, made with Bayview Hunters Point seniors. Photo by the project creator.</p></figcaption></figure>
+   <figure class="paper lin"><a href="q-frames.jpg" target="_blank" rel="noopener" aria-label="View larger: Beyond the grid"><img src="q-frames.jpg" alt="A quilt of brightly printed rectangles, each set in an interlocking black or white frame, inside a gold and black patterned border." loading="lazy"></a><figcaption><h3>Beyond the grid</h3><p>Also seen at BAMFA. Its framing showed that a quilt can be textured, and use different geometries to make frames.</p><p class="small">Artist and title to be added. Photo by the project creator.</p></figcaption></figure>
+   <figure class="paper lin"><a href="q-community.jpg" target="_blank" rel="noopener" aria-label="View larger: Quilts as media"><img src="q-community.jpg" alt="A nine-block quilt with black blocks, red sashing and buttons at the corners. Each block holds a different appliquéd story." loading="lazy"></a><figcaption><h3>Quilts as media</h3><p>Seen in June. This Community Works quilt introduced the idea of quilts as media for telling stories.</p><p class="small">Makers to be credited. Photo by the project creator.</p></figcaption></figure>
+   <figure class="paper lin"><a href="q-guild.jpg" target="_blank" rel="noopener" aria-label="View larger: A community quilt"><img src="q-guild.jpg" alt="A purple community quilt with a large heart made of signed, flower-printed blocks, inside a border of blue and appliquéd squares." loading="lazy"></a><figcaption><h3>A community quilt</h3><p>Contributed through the West Oakland chapter of the African American Quilter's Guild. The quilt was included in the Library of Congress.</p><p class="small">Made collectively. Photo by the project creator.</p></figcaption></figure>
+   <figure class="paper lin"><a href="my-quilts.jpg" target="_blank" rel="noopener" aria-label="View larger: Made by hand"><img src="my-quilts.jpg" alt="Two handmade quilts on chairs: a cream runner with brush calligraphy and red seals, and a black and white quilt with zigzags, chevrons and floral squares." loading="lazy"></a><figcaption><h3>Made by hand</h3><p>Worked on in January 2026 as gifts for friends and family, after a first quilting class in March.</p><p class="small">Quilts by the project creator. Photo by the project creator.</p></figcaption></figure>
+  </div>
+ </section>
+
+ <!-- SHARE -->
+ <section class="view" id="view-share" hidden aria-labelledby="h-share">
+  <div class="view-head">
+   <p class="step-tag">Pass it on</p>
+   <h2 id="h-share">Share this quilt</h2>
+   <p class="lede">Send it to someone who was on those dance floors, or print the code to sit beside the physical quilt.</p>
+   <p class="notice"><b>Still in progress:</b> this link and code point to the private preview, so only people with access can open them. They will be replaced when the public site goes live. Please do not print them yet.</p>
   </div>
   <div class="field-cols">
-   <article class="paper"><h3>Quilts in a museum</h3><p>At a BAMFA exhibit, a quilt commemorating the history of Black dockworkers in Bayview Hunters Point showed how portraits and documents can surround a central story. Another showed that a quilt can be more than a grid: it can be textured, and use different geometries to make frames.</p></article>
-   <article class="paper"><h3>Quilts as media</h3><p>A first quilting class in March made quilts easier to notice. In June, a Community Works quilt introduced the idea of quilts as media for telling stories.</p></article>
-   <article class="paper"><h3>A community quilt</h3><p>Contributed through the West Oakland chapter of the African American Quilters Guild. The finished quilt was included in the Library of Congress.</p></article>
-   <figure class="paper proto-fig"><img src="my-quilts.jpg" alt="Two handmade quilts draped over chairs: a narrow cream runner with brush calligraphy and red seals, bound in black and gray, and a black and white quilt with zigzags, chevrons and floral squares between black strips."><figcaption>Two quilts made in January 2026 as gifts for friends and family.</figcaption></figure>
+   <article class="paper"><h3>QR code</h3><p>Point a phone camera at the code.</p><img class="qr" src="qr.png" alt="QR code linking to Sanctuary in Sound"><a class="btn" href="qr.png" download="sanctuary-qr.png">Save QR code</a></article>
+   <article class="paper"><h3>Email or link</h3><p>Opens a ready-written message in your email app.</p><a class="btn primary" id="emailBtn" href="mailto:" target="_blank" rel="noopener">Share by email</a>
+    <label class="field">Link<input id="shareUrl" readonly></label><button type="button" class="btn" id="copyBtn">Copy link</button></article>
+   <article class="paper"><h3>Instagram</h3><p>On a phone, pick Instagram from the share sheet. Otherwise, save the card and post it.</p><img class="story" src="story-card.png" alt="Story card reading Sanctuary in Sound, with a QR code and the words Were you there? Share a memory.">
+    <button type="button" class="btn primary" id="igBtn">Share to Instagram</button> <a class="btn" href="story-card.png" download="sanctuary-story.png">Save story card</a></article>
   </div>
+  <p id="shareStatus" aria-live="polite"></p>
  </section>
 
  <!-- CARE -->

@@ -200,5 +200,27 @@ function resetTell(){
 }
 $('#againBtn').onclick = resetTell;
 
+/* ---------- share ---------- */
+// Swap this (and regenerate qr.png and story-card.png) when the public address is live.
+const SHARE_URL = 'https://www.perplexity.ai/computer/a/sanctuary-in-sound-_wHss_E5SBWE5OKlStPSMA';
+const SHARE_TEXT = 'Sanctuary in Sound: a community quilt for queer BIPOC DJs and the Bay Area dance floors that held us.';
+$('#shareUrl').value = SHARE_URL;
+$('#emailBtn').href = 'mailto:?subject=' + encodeURIComponent('Sanctuary in Sound') + '&body=' + encodeURIComponent(SHARE_TEXT + '\n\n' + SHARE_URL);
+const say = t => $('#shareStatus').textContent = t;
+async function copyLink(){
+ try { await navigator.clipboard.writeText(SHARE_URL); return true; }
+ catch { $('#shareUrl').select(); try { return document.execCommand('copy'); } catch { return false; } }
+}
+$('#copyBtn').onclick = async () => say(await copyLink() ? 'Link copied.' : 'Press and hold the link to copy it.');
+let cardFile = null;
+fetch('story-card.png').then(r=>r.blob()).then(b=>cardFile=new File([b],'sanctuary-in-sound.png',{type:'image/png'})).catch(()=>{});
+$('#igBtn').onclick = async () => {
+ if (cardFile && navigator.canShare && navigator.canShare({files:[cardFile]})){
+  try { await navigator.share({files:[cardFile], text:SHARE_TEXT+' '+SHARE_URL}); return say('Shared.'); }
+  catch(e){ if (e.name==='AbortError') return say('Sharing cancelled.'); }
+ }
+ say('Save the story card below, add it to your Instagram story, then paste the link with the link sticker.' + (await copyLink() ? ' The link is copied.' : ''));
+};
+
 renderQuilt(); resetTell();
 })();
