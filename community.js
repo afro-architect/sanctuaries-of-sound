@@ -16,11 +16,21 @@ const names = m => m.memory_of.split(/,\s*/);
 
 $('#cqList').innerHTML = artists.map(a => `<label class="chip cq-chip"><input type="checkbox" value="${a.id}"> ${esc(a.name)}</label>`).join('');
 
+let fetched = false;
+// The line above the quilt counts one artist's memories when only that artist is ticked.
+function count(){
+  if (!fetched) return;
+  const who = chosen.size === 1 && artists.find(a => chosen.has(a.id));
+  const n = who ? memories.filter(m => names(m).includes(who.name)).length : memories.length;
+  const of = who ? ` of ${who.name}` : '';
+  $('#cqStatus').textContent = n ? `${n} ${n === 1 ? 'memory' : 'memories'}${of} so far.` : `No memories${of} yet. Yours could be the first.`;
+}
+
 function blocks(){
   const out = [], used = new Set();
   chosen.forEach(id => {
     const i = artists.findIndex(a => a.id === id), a = artists[i], art = window.SKETCHES[id];
-    out.push({key:'a-'+id, html:`<div class="cq-block cq-artist" style="--c:${PALS[i % PALS.length]}">${art ? `<img src="${esc(art.file)}" alt="${esc(art.alt)}">` : `<b>${esc(a.name)}</b>`}<small>${art ? esc(a.name) : esc(a.era)}</small></div>`});
+    out.push({key:'a-'+id, html:`<button type="button" class="cq-block cq-artist" data-artist="${id}" aria-label="Open patch: ${esc(a.name)}" style="--c:${PALS[i % PALS.length]}">${art ? `<img src="${esc(art.file)}" alt="${esc(art.alt)}">` : `<b>${esc(a.name)}</b>`}<small>${art ? esc(a.name) : esc(a.era)}</small></button>`});
     memories.forEach((m,n) => {
       if (used.has(n) || !names(m).includes(a.name)) return;
       used.add(n);
@@ -29,7 +39,7 @@ function blocks(){
       const { link, words } = split(m), src = pic ? thumb(pic.id) : link && link.thumb;
       out.push({key:'m-'+n, html:`<button type="button" class="cq-block cq-memory" data-memory="${n}" style="--c:${PALS[i % PALS.length]}" aria-label="Memory of ${esc(m.memory_of)} from ${esc(m.credit)}">
         ${src ? `<img src="${esc(src)}" alt="">` : `<span>${esc(words.slice(0,110) || (link ? link.site + ' link' : 'A recorded memory'))}</span>`}
-        <small>${clips.length || link ? '&#9654; ' : ''}${esc(m.credit)}</small></button>`});
+        <small>${clips.length || link ? '&#9654; ' : ''}${esc(m.memory_of)}</small></button>`});
     });
   });
   return out;
@@ -37,6 +47,7 @@ function blocks(){
 
 // Draws the quilt and slides each block from its old spot to its new one.
 function draw(){
+  count();
   const box = $('#cq'), before = {};
   box.querySelectorAll('[data-key]').forEach(el => before[el.dataset.key] = el.getBoundingClientRect());
   const list = blocks(), most = window.innerWidth < 600 ? 3 : 6;
@@ -53,15 +64,23 @@ function draw(){
 async function load(){
   if (loaded) return;
   loaded = true;
-  $('#cqStatus').textContent = 'Looking for approved memories…';
+  $('#cqStatus').textContent = 'Looking for memories…';
   try {
     const out = await (await fetch(window.SUBMIT_URL + '?list=approved')).json();
     if (!out.ok) throw new Error();
     memories = out.items;
-    $('#cqStatus').textContent = memories.length ? `${memories.length} approved ${memories.length === 1 ? 'memory' : 'memories'} so far.` : 'No approved memories yet. Yours could be the first.';
-  } catch { loaded = false; $('#cqStatus').textContent = 'Approved memories cannot be loaded yet. You can still arrange the artists.'; }
+    fetched = true;
+  } catch { loaded = false; $('#cqStatus').textContent = 'Memories cannot be loaded yet. You can still arrange the artists.'; }
   draw();
 }
+
+// Opened from an artist's pop-up: tick just that artist.
+window.seeMemories = id => {
+  chosen.clear(); chosen.add(id);
+  $('#cqList').querySelectorAll('input').forEach(i => i.checked = i.value === id);
+  load(); draw();
+  $('#cqStatus').scrollIntoView({block:'start'});
+};
 
 $('#cqList').onchange = e => { e.target.checked ? chosen.add(e.target.value) : chosen.delete(e.target.value); draw(); };
 const setAll = on => { $('#cqList').querySelectorAll('input').forEach(i => { i.checked = on; on ? chosen.add(i.value) : chosen.delete(i.value); }); draw(); };
@@ -70,6 +89,7 @@ $('#cqNone').onclick = () => setAll(false);
 document.addEventListener('click', e => { if (e.target.closest('[data-view="community"]')) load(); });
 
 $('#cq').onclick = e => {
+  const artist = e.target.closest('[data-artist]'); if (artist) return openPatch(artist.dataset.artist);
   const b = e.target.closest('[data-memory]'); if (!b) return;
   const m = memories[b.dataset.memory], { link, words } = split(m);
   $('#dlgBody').innerHTML = `<p class="step-tag">Community memory</p><h3 id="dlgTitle">${esc(m.memory_of)}</h3>
@@ -77,7 +97,8 @@ $('#cq').onclick = e => {
       : `<iframe class="cq-media ${f.kind}" src="https://drive.google.com/file/d/${encodeURIComponent(f.id)}/preview" title="Shared ${f.kind}" allow="autoplay; fullscreen"></iframe>`).join('')}
     ${link ? `<iframe class="cq-media ${link.site.toLowerCase()}" src="${link.embed}" title="${link.site} player" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
     <p class="small"><a href="${esc(link.url)}" target="_blank" rel="noopener">Open on ${link.site}</a></p>` : ''}
-    <p>${esc(words).replace(/\n/g,'<br>')}</p><p class="small">${esc(m.credit)}${m.year ? ' · ' + esc(m.year) : ''}</p>`;
+    <p>${esc(words).replace(/\n/g,'<br>')}</p><p class="small">${esc(m.credit)}${m.year ? ' · ' + esc(m.year) : ''}</p>
+    ${artists.filter(a => names(m).includes(a.name)).map(a => `<button type="button" class="btn" data-open="${a.id}">Back to ${esc(a.name)}</button>`).join(' ')}`;
   $('#patchDialog').showModal();
 };
 $('#patchDialog').addEventListener('close', () => $('#patchDialog').querySelectorAll('iframe').forEach(f => f.remove()));

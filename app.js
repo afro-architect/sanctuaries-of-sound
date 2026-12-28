@@ -118,6 +118,7 @@ $('#dlgBody').addEventListener('click', e => { const b = e.target.closest('.play
 $('#dlgBody').addEventListener('input', e => { if (!e.target.matches('.seek')) return; const au = e.target.closest('.player').querySelector('audio'); if (au.duration) au.currentTime = e.target.value/100*au.duration; fillWave(e.target.closest('.player'), +e.target.value); });
 const social = it => it.links ? `<p class="social">${it.links.map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(it.name)} on ${esc(l)}">${esc(l)}</a>`).join('')}</p>` : '';
 const fixLink = it => `mailto:theafroarchitect@gmail.com?subject=${encodeURIComponent('Sanctuaries of Sound correction: '+it.name)}&body=${encodeURIComponent('Card: '+it.name+'\n\nWhat should change:\n\nWhere we can check it (link, optional):\n\nYour connection to this card (optional):\n')}`;
+window.openPatch = openPatch;
 function openPatch(id){
  const it = items.find(i => i.id === id);
  const rows = [];
@@ -139,12 +140,15 @@ function openPatch(id){
   <h3 id="dlgTitle">${esc(it.name)}</h3>${window.NARRATION[it.id]?placeholderArt(it):''}<p>${esc(it.bio)}</p>${window.NARRATION[it.id]?narration(it):''}
   <dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
   <p class="fix"><a class="btn" href="${fixLink(it)}">Suggest a correction</a> <span class="small">Or email theafroarchitect@gmail.com.</span></p>
-  <div class="memory-slot"><b>Community memories</b><p class="small">No reviewed memories are attached to this patch yet. Were you there?</p>
-  <button class="btn primary" data-remember="${it.id}">Share a memory of ${esc(it.name)}</button></div>`;
+  <div class="memory-slot"><b>Community memories</b><p class="small">Were you there?</p>
+  ${it.type==='person' && /DJ|MC/.test(it.role) && it.id!=='club-q-dj' ? `<button class="btn" data-memories="${it.id}">See memories</button>` : ''}</div>
+  <button class="btn primary share-below" data-remember="${it.id}">Share a memory of ${esc(it.name)}</button>`;
  if (!dlg.open) dlg.showModal();
 }
 $('#dlgBody').addEventListener('click', e => {
  const o = e.target.closest('[data-open]'); if (o) openPatch(o.dataset.open);
+ const s = e.target.closest('[data-memories]');
+ if (s){ dlg.close(); show('community'); window.seeMemories(s.dataset.memories); }
  const r = e.target.closest('[data-remember]');
  if (r){ dlg.close(); resetTell(); const it=items.find(i=>i.id===r.dataset.remember); state.memories.add(it.name); renderChips(); show('tell'); }
 });
