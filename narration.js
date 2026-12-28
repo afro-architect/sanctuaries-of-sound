@@ -1,6 +1,6 @@
 // Placeholder narration transcripts. Audio: audio/<id>.mp3, Gemini Gacrux (AI voice).
 window.NARRATION = {
- "blackwoman": "DJ Blackwoman. An Oakland DJ playing hip-hop, R and B, reggae, Afrobeats and house, and a host of sapphic events. Were you there? Share a memory.",
+ "blackwoman": "DJ BlackWoman. An Oakland DJ playing hip-hop, R and B, reggae, Afrobeats and house, and a host of sapphic events. Were you there? Share a memory.",
  "kurrensi": "DJ Kurrensi. A Bay Area DJ and event organizer, resident of Crazy Sexy Queer at Mother, and a familiar name at sapphic parties. Were you there? Share a memory.",
  "afroarchitect": "AfroArchitect. STEAM educator and DJ that uses high BPM global beats to celebrate Bay area queer and diasporic communities. Emphasis in Design Justice. Were you there? Share a memory.",
  "page-hodel": "Page Hodel. A pioneering lesbian DJ, whose sets and parties brought multiracial queer communities together, at rooms like Club Q, The Box, and the White Horse. Were you there? Share a memory.",
