@@ -1,5 +1,6 @@
 // Placeholder narration transcripts. Audio: audio/<id>.mp3, Gemini Gacrux (AI voice).
 window.NARRATION = {
+ "afroarchitect": "AfroArchitect. STEAM educator and DJ that uses high BPM global beats to celebrate Bay area queer and diasporic communities. Emphasis in Design Justice. Were you there? Share a memory.",
  "page-hodel": "Page Hodel. A pioneering lesbian DJ, whose sets and parties brought multiracial queer communities together, at rooms like Club Q, The Box, and the White Horse. Were you there? Share a memory.",
  "olga-t": "DJ Olga T. A Puerto Rican DJ raised in San Francisco, and a longtime Mango resident, blending Latin music, hip-hop, reggae, dancehall, and R and B. Were you there? Share a memory.",
  "lady-ryan": "DJ LadyRyan. An Oakland DJ and co-founder of Soulovely, sustaining soulful dance floors for queer and trans people of color. Were you there? Share a memory.",

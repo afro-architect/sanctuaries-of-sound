@@ -116,12 +116,14 @@ function paintPlayer(e){
 ['loadedmetadata','timeupdate','play','pause','ended'].forEach(t => $('#dlgBody').addEventListener(t, paintPlayer, true));
 $('#dlgBody').addEventListener('click', e => { const b = e.target.closest('.play'); if (!b) return; const au = b.parentElement.querySelector('audio'); au.paused ? au.play().catch(()=>{ b.parentElement.querySelector('.time').textContent='Could not play'; }) : au.pause(); });
 $('#dlgBody').addEventListener('input', e => { if (!e.target.matches('.seek')) return; const au = e.target.closest('.player').querySelector('audio'); if (au.duration) au.currentTime = e.target.value/100*au.duration; fillWave(e.target.closest('.player'), +e.target.value); });
+const social = it => it.links ? `<p class="social">${it.links.map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(it.name)} on ${esc(l)}">${esc(l)}</a>`).join('')}</p>` : '';
+const fixLink = it => `mailto:theafroarchitect@gmail.com?subject=${encodeURIComponent('Sanctuaries of Sound correction: '+it.name)}&body=${encodeURIComponent('Card: '+it.name+'\n\nWhat should change:\n\nWhere we can check it (link, optional):\n\nYour connection to this card (optional):\n')}`;
 function openPatch(id){
  const it = items.find(i => i.id === id);
  const rows = [];
  if (it.type==='person'){
   rows.push(['Role',esc(it.role)],['Research status',`<span class="pill ${it.status}">${it.status}</span>`],['Era',esc(it.era)],['Spaces',esc(it.spaces.join(', '))]);
-  if (it.sound) rows.push(['Listen',`<a href="${esc(it.sound)}" target="_blank" rel="noopener">${esc(host(it.sound))}</a> <span class="small">(lead; permissions not yet cleared)</span>`]);
+  if (!it.spaces.length) rows.pop();
  } else {
   rows.push(['Type',esc(it.kind)],['Era',esc(it.era)],['Where',esc(it.hood)]);
   if (it.recording) rows.push(['Recording or oral history',`<a href="${esc(it.recording)}" target="_blank" rel="noopener">${esc(it.recordingLabel)}</a>`]);
@@ -131,10 +133,12 @@ function openPatch(id){
  if (it.genres) rows.push(['Sound',esc(it.genres.join(', '))]);
  if (it.image) rows.push(['Image lead',`<a href="${esc(it.image)}" target="_blank" rel="noopener">${esc(host(it.image))}</a> <span class="small">(candidate, not a permission)</span>`]);
  if (it.sources.length) rows.push(['Sources',links(it.sources)]);
- rows.push(['Still needed',esc(it.next)]);
+ if (it.next) rows.push(['Still needed',esc(it.next)]);
+ if (it.links) rows.unshift(['Find online',social(it)]);
  $('#dlgBody').innerHTML = `<p class="step-tag">${it.type==='person'?'DJ & people patch':'Venue & party patch'}</p>
   <h3 id="dlgTitle">${esc(it.name)}</h3>${window.NARRATION[it.id]?placeholderArt(it):''}<p>${esc(it.bio)}</p>${window.NARRATION[it.id]?narration(it):''}
   <dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+  <p class="fix"><a class="btn" href="${fixLink(it)}">Suggest a correction</a> <span class="small">Or email theafroarchitect@gmail.com.</span></p>
   <div class="memory-slot"><b>Community memories</b><p class="small">No reviewed memories are attached to this patch yet. Were you there?</p>
   <button class="btn primary" data-remember="${it.id}">Share a memory of ${esc(it.name)}</button></div>`;
  if (!dlg.open) dlg.showModal();
@@ -147,10 +151,10 @@ $('#dlgBody').addEventListener('click', e => {
 
 /* ---------- directory cards ---------- */
 $('#peopleList').innerHTML = A.people.map(p => `<article class="card"><div><span class="pill ${p.status}">${p.status}</span><span class="meta">${esc(p.role)}</span></div>
- <h3>${esc(p.name)}</h3><p>${esc(p.bio)}</p><p class="meta">${esc(p.era)} · ${esc(p.spaces.join(', '))}</p>
+ <h3>${esc(p.name)}</h3><p>${esc(p.bio)}</p><p class="meta">${esc([p.era, p.spaces.join(', ')].filter(Boolean).join(' · '))}</p>${social(p)}
  <button class="btn" data-open-card="${p.id}">Open patch</button></article>`).join('');
 $('#placesList').innerHTML = A.places.map(p => `<article class="card"><div><span class="pill Context">${esc(p.kind)}</span></div>
- <h3>${esc(p.name)}</h3><p>${esc(p.bio)}</p><p class="meta">${esc(p.era)} · ${esc(p.hood)}</p>
+ <h3>${esc(p.name)}</h3><p>${esc(p.bio)}</p><p class="meta">${esc(p.era)} · ${esc(p.hood)}</p>${social(p)}
  <button class="btn" data-open-card="${p.id}">Open patch</button></article>`).join('');
 function orderCards(){
  [['#peopleList',A.people],['#placesList',A.places]].forEach(([sel,list]) => {
@@ -284,10 +288,14 @@ function nomState(sent){
  $('#nomStatus').textContent = sent ? 'Sent to the private review queue. Save a copy if you want one.' : 'Not sent yet. Check it over, then send.';
 }
 const nomShow = done => { nom.hidden = done; $('#nomDone').hidden = !done; };
+const LINK_FIELDS = [['l_web','Website'],['l_ig','Instagram'],['l_sc','SoundCloud'],['l_bc','Bandcamp'],['l_yt','YouTube'],['l_other','Other']];
 nom.onsubmit = e => {
  e.preventDefault();
  const f = new FormData(nom);
- const rows = [['DJ','dj'],['Why this lineage','why'],['Where or when','where'],['Public link','link'],['OK to name them because','basis'],['Nominated by','from']]
+ // the sheet has one link column, so every address is gathered into it
+ f.set('link', LINK_FIELDS.map(([k,l]) => [l, (f.get(k)||'').trim()]).filter(r => r[1]).map(r => r.join(': ')).join(' | '));
+ LINK_FIELDS.forEach(([k]) => f.delete(k));
+ const rows = [['DJ','dj'],['Why this lineage','why'],['Where or when','where'],['Links','link'],['OK to name them because','basis'],['Nominated by','from']]
   .map(([l,k]) => [l, (f.get(k)||'').trim()]).filter(r => r[1]);
  $('#nomSummary').innerHTML = rows.map(([l,v]) => `<p><b>${l}:</b> ${esc(v)}</p>`).join('');
  nomText = 'Sanctuaries of Sound nomination\n\n' + rows.map(([l,v]) => `${l}: ${v}`).join('\n');
