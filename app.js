@@ -208,6 +208,8 @@ function renderStep(){
  document.querySelectorAll('#stepper li').forEach((li,i)=>{li.className = i===state.step?'on':i<state.step?'done':''; li.setAttribute('aria-current', i===state.step?'step':'false');});
  $('#tellStepTag').textContent = `Step ${state.step+1} of ${STEPS}`;
  $('#backBtn').disabled = state.step===0;
+ $('#skipBtn').hidden = !(state.step===1 || state.step===2);
+ $('#skipBtn').textContent = state.step===1 ? 'Skip the story' : 'Skip the patch';
  $('#nextBtn').textContent = state.step===STEPS-1 ? 'Send for review' : 'Next';
  if (state.step===4) renderReview();
 }
@@ -220,7 +222,7 @@ function renderReview(){
   <div><b>Story:</b> ${f.get('story') ? esc(f.get('story')).replace(/\n/g,'<br>') : '<span class="small">No written story</span>'}</div>
   <div><b>Recording:</b> ${state.audioURL?`<audio controls src="${state.audioURL}"></audio>`:'<span class="small">None</span>'}</div>
   <div><b>Files:</b> ${picked().length ? esc(picked().map(f=>f.name).join(', ')) : '<span class="small">None</span>'}</div>
-  <div><b>Patch:</b> ${Collage.made()?`<img class="patch-thumb" src="${Collage.dataURL()}" alt="Your patch">`:'<span class="small">No patch made</span>'}</div>
+  <div><b>Patch:</b> ${Collage.made() && !state.skipPatch?`<img class="patch-thumb" src="${Collage.dataURL()}" alt="Your patch">`:`<span class="small">${state.skipPatch?'Skipped':'No patch made'}</span>`}</div>
   <div><b>Permissions:</b> story: ${permLabel(f.get('perm-story'))}; recording: ${permLabel(f.get('perm-audio'))}; images: ${permLabel(f.get('perm-images'))}</div>
   <div><b>Credit:</b> ${esc(credit)}</div>`;
 }
@@ -232,7 +234,7 @@ async function sendMemory(){
   picked().forEach(x => files.push({blob:x, name:x.name, permission:f.get('perm-audio')}));
   if (state.audio) files.push({blob:state.audio, name:'recording', permission:f.get('perm-audio')});
  }
- if (f.get('perm-images')!=='none' && Collage.made()) files.push({blob:await (await fetch(Collage.dataURL())).blob(), name:'patch.png', permission:f.get('perm-images')});
+ if (f.get('perm-images')!=='none' && !state.skipPatch && Collage.made()) files.push({blob:await (await fetch(Collage.dataURL())).blob(), name:'patch.png', permission:f.get('perm-images')});
  if (!story && !files.length) return say('There is nothing to send yet. Add a story, a patch, a recording or a file, and check your permissions.');
  if (f.get('perm-audio')!=='none' && picked().length){
   if (filesProblem()) return say(filesProblem());
@@ -254,13 +256,21 @@ async function sendMemory(){
  $('#thanksFiles').textContent = failed ? `Your details arrived, but ${failed} of ${files.length} files did not. Email us and we will help.` : '';
  $('#nextBtn').disabled = $('#backBtn').disabled = false;
 }
+function advance(){ state.step++; $('#tellStatus').textContent=''; renderStep(); $('#h-tell').scrollIntoView({block:'start'}); }
+$('#skipBtn').onclick = () => {
+ if (state.step===2) state.skipPatch = true;
+ if (state.step===1) state.skipStory = true;
+ advance();
+};
 $('#nextBtn').onclick = () => {
- if (state.step < STEPS-1){ state.step++; $('#tellStatus').textContent=''; renderStep(); $('#h-tell').scrollIntoView({block:'start'}); }
+ if (state.step===1) state.skipStory = false;
+ if (state.step===2) state.skipPatch = false;
+ if (state.step < STEPS-1){ advance(); }
  else sendMemory();
 };
 $('#backBtn').onclick = () => { if(state.step>0){state.step--; renderStep();} };
 function resetTell(){
- $('#tellForm').reset(); $('#tellStatus').textContent=''; state.step=0; state.memories.clear(); Collage.reset();
+ $('#tellForm').reset(); $('#tellStatus').textContent=''; state.step=0; state.skipStory=state.skipPatch=false; state.memories.clear(); Collage.reset();
  if(state.audioURL){URL.revokeObjectURL(state.audioURL); state.audioURL=null; state.audio=null;} $('#mFileStatus').textContent=''; $('#recPlayback').hidden=true; $('#recStatus').textContent='Not recording'; $('#recBtn').textContent='Start recording';
  $('#tellForm').hidden=false; $('#stepper').hidden=false; $('#thanks').hidden=true; $('#creditNameWrap').hidden=false;
  renderChips(); renderStep();
