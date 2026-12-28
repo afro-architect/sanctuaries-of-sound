@@ -118,8 +118,13 @@
      <audio id="recPlayback" controls hidden></audio>
     </div>
     <div class="recorder">
+     <label class="field">Or paste a YouTube or public Instagram link<input name="link" type="url" inputmode="url" maxlength="300" placeholder="https://"></label>
+     <p class="small">One link: a YouTube video, or an Instagram post or reel. It only shows if it is approved and you choose to make it public. Stories and private accounts cannot be embedded.</p>
+     <p class="small" id="linkStatus" aria-live="polite"></p>
+    </div>
+    <div class="recorder">
      <label class="field">Or add video or audio you already have, such as a reel you saved<input type="file" id="mFiles" accept="video/*,audio/*" multiple></label>
-     <p class="small">Up to 3 files, 30 MB each. A private Instagram account is fine: add the saved file, not the link.</p>
+     <p class="small">Up to 3 files, 30 MB each. For a private Instagram account, add a saved file instead of a link.</p>
      <p class="small" id="mFileStatus" aria-live="polite"></p>
      <label class="radio"><input type="checkbox" id="mRights"> I made these files or may share them, and the performer is OK with it.</label>
     </div>

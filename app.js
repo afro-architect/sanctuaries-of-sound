@@ -176,6 +176,9 @@ const filesProblem = () => picked().length > 3 ? 'Please choose 3 files or fewer
  : picked().some(f => !/^(video|audio)\//.test(f.type)) ? 'Please choose video or audio files.' : '';
 mFiles.onchange = () => $('#mFileStatus').textContent = filesProblem() || picked().map(f => f.name).join(', ');
 const STEPS = 5;
+const linkText = () => $('#tellForm').elements.link.value.trim();
+const linkProblem = () => linkText() && !window.parseLink(linkText()) ? 'That link will not work here. Use a YouTube video, or an Instagram post or reel.' : '';
+$('#tellForm').elements.link.oninput = () => $('#linkStatus').textContent = '';
 function renderChips(){
  const names = [...A.people.map(p=>p.name), ...A.places.map(p=>p.name)];
  $('#memoryChips').innerHTML = names.map(n=>`<button type="button" class="chip" aria-pressed="${state.memories.has(n)}">${esc(n)}</button>`).join('');
@@ -185,7 +188,7 @@ $('#promptList').innerHTML = A.prompts.map(p=>`<button type="button">${esc(p)}</
 $('#promptList').onclick = e => { const b=e.target.closest('button'); if(!b)return; const ta=document.querySelector('[name=story]'); ta.value += (ta.value?'\n\n':'') + b.textContent + '\n'; ta.focus(); };
 
 // permissions
-const PERMS = [['story','Your written story'],['audio','Your recording, audio and video'],['images','Your patch and images']];
+const PERMS = [['story','Your written story and pasted link'],['audio','Your recording, audio and video'],['images','Your patch and images']];
 $('#permRows').innerHTML = PERMS.map(([k,l])=>`<div class="perm-row"><h4>${l}</h4><div class="opts">
  ${[['public','Public, with credit'],['anon','Public, anonymous'],['archive','Archive only, not public'],['none','Do not keep']].map(([v,t],i)=>`<label class="radio"><input type="radio" name="perm-${k}" value="${v}" ${i===2?'checked':''}> ${t}</label>`).join('')}
  </div></div>`).join('');
@@ -224,6 +227,7 @@ function renderReview(){
  const credit = f.get('credit')==='anon' ? 'Anonymous' : (f.get('creditName') || '(name not given yet)');
  $('#reviewBox').innerHTML = `<div><b>Memory of:</b> ${esc(mem)}${f.get('year')?' · '+esc(f.get('year')):''}</div>
   <div><b>Story:</b> ${f.get('story') && !state.skipStory ? esc(f.get('story')).replace(/\n/g,'<br>') : `<span class="small">${state.skipStory?'Skipped':'No written story'}</span>`}</div>
+  <div><b>Link:</b> ${window.parseLink(linkText()) ? esc(window.parseLink(linkText()).url) : '<span class="small">None</span>'}</div>
   <div><b>Recording:</b> ${state.audioURL?`<audio controls src="${state.audioURL}"></audio>`:'<span class="small">None</span>'}</div>
   <div><b>Files:</b> ${picked().length ? esc(picked().map(f=>f.name).join(', ')) : '<span class="small">None</span>'}</div>
   <div><b>Patch:</b> ${Collage.made() && !state.skipPatch?`<img class="patch-thumb" src="${Collage.dataURL()}" alt="Your patch">`:`<span class="small">${state.skipPatch?'Skipped':'No patch made'}</span>`}</div>
@@ -232,14 +236,17 @@ function renderReview(){
 }
 async function sendMemory(){
  const f = new FormData($('#tellForm')), say = t => $('#tellStatus').textContent = t;
- const permission = f.get('perm-story'), story = permission==='none' || state.skipStory ? '' : (f.get('story')||'').trim();
+ const permission = f.get('perm-story'), link = window.parseLink(linkText());
+ const words = state.skipStory ? '' : (f.get('story')||'').trim();
+ // The link travels inside the story text, so it follows the story permission.
+ const story = permission==='none' ? '' : [words, link && 'Link: ' + link.url].filter(Boolean).join('\n\n');
  const files = [];
  if (f.get('perm-audio')!=='none'){
   picked().forEach(x => files.push({blob:x, name:x.name, permission:f.get('perm-audio')}));
   if (state.audio) files.push({blob:state.audio, name:'recording', permission:f.get('perm-audio')});
  }
  if (f.get('perm-images')!=='none' && !state.skipPatch && Collage.made()) files.push({blob:await (await fetch(Collage.dataURL())).blob(), name:'patch.png', permission:f.get('perm-images')});
- if (!story && !files.length) return say('There is nothing to send yet. Add a story, a patch, a recording or a file, and check your permissions.');
+ if (!story && !files.length) return say('There is nothing to send yet. Add a story, a link, a patch, a recording or a file, and check your permissions.');
  if (f.get('perm-audio')!=='none' && picked().length){
   if (filesProblem()) return say(filesProblem());
   if (!$('#mRights').checked) return say('Go back to "Tell" and confirm you may share your files.');
@@ -267,6 +274,7 @@ $('#skipBtn').onclick = () => {
  advance();
 };
 $('#nextBtn').onclick = () => {
+ if (state.step===1 && linkProblem()) return $('#linkStatus').textContent = linkProblem();
  if (state.step===1) state.skipStory = false;
  if (state.step===2) state.skipPatch = false;
  if (state.step < STEPS-1){ advance(); }
@@ -275,7 +283,7 @@ $('#nextBtn').onclick = () => {
 $('#backBtn').onclick = () => { if(state.step>0){state.step--; renderStep();} };
 function resetTell(){
  $('#tellForm').reset(); $('#tellStatus').textContent=''; state.step=0; state.skipStory=state.skipPatch=false; state.memories.clear(); Collage.reset();
- if(state.audioURL){URL.revokeObjectURL(state.audioURL); state.audioURL=null; state.audio=null;} $('#mFileStatus').textContent=''; $('#recPlayback').hidden=true; $('#recStatus').textContent='Not recording'; $('#recBtn').textContent='Start recording';
+ if(state.audioURL){URL.revokeObjectURL(state.audioURL); state.audioURL=null; state.audio=null;} $('#mFileStatus').textContent=''; $('#linkStatus').textContent=''; $('#recPlayback').hidden=true; $('#recStatus').textContent='Not recording'; $('#recBtn').textContent='Start recording';
  $('#tellForm').hidden=false; $('#stepper').hidden=false; $('#thanks').hidden=true; $('#creditNameWrap').hidden=false;
  renderChips(); renderStep();
 }

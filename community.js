@@ -7,6 +7,11 @@ const chosen = new Set();   // keeps the order artists were checked
 let memories = [], loaded = false;
 const PALS = ['#a92f27','#3b3f86','#7a3219','#1f5c4d','#5b2a5e','#151316'];
 const thumb = id => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w600`;
+// A "Link: ..." line in the story becomes a player; the rest stays as words.
+const split = m => {
+  const found = String(m.story || '').match(/^Link: (\S+)\s*$/m), link = found && window.parseLink(found[1]);
+  return { link, words: link ? m.story.replace(found[0], '').trim() : m.story };
+};
 const names = m => m.memory_of.split(/,\s*/);
 
 $('#cqList').innerHTML = artists.map(a => `<label class="chip cq-chip"><input type="checkbox" value="${a.id}"> ${esc(a.name)}</label>`).join('');
@@ -21,9 +26,10 @@ function blocks(){
       used.add(n);
       const pic = m.files.find(f => f.kind === 'image') || m.files.find(f => f.kind === 'video');
       const clips = m.files.filter(f => f.kind !== 'image');
+      const { link, words } = split(m), src = pic ? thumb(pic.id) : link && link.thumb;
       out.push({key:'m-'+n, html:`<button type="button" class="cq-block cq-memory" data-memory="${n}" style="--c:${PALS[i % PALS.length]}" aria-label="Memory of ${esc(m.memory_of)} from ${esc(m.credit)}">
-        ${pic ? `<img src="${thumb(pic.id)}" alt="">` : `<span>${esc(m.story.slice(0,110) || 'A recorded memory')}</span>`}
-        <small>${clips.length ? '&#9654; ' : ''}${esc(m.credit)}</small></button>`});
+        ${src ? `<img src="${esc(src)}" alt="">` : `<span>${esc(words.slice(0,110) || (link ? link.site + ' link' : 'A recorded memory'))}</span>`}
+        <small>${clips.length || link ? '&#9654; ' : ''}${esc(m.credit)}</small></button>`});
     });
   });
   return out;
@@ -65,11 +71,13 @@ document.addEventListener('click', e => { if (e.target.closest('[data-view="comm
 
 $('#cq').onclick = e => {
   const b = e.target.closest('[data-memory]'); if (!b) return;
-  const m = memories[b.dataset.memory];
+  const m = memories[b.dataset.memory], { link, words } = split(m);
   $('#dlgBody').innerHTML = `<p class="step-tag">Community memory</p><h3 id="dlgTitle">${esc(m.memory_of)}</h3>
     ${m.files.map(f => f.kind === 'image' ? `<img class="cq-full" src="${thumb(f.id)}" alt="Patch or picture shared with this memory">`
       : `<iframe class="cq-media ${f.kind}" src="https://drive.google.com/file/d/${encodeURIComponent(f.id)}/preview" title="Shared ${f.kind}" allow="autoplay; fullscreen"></iframe>`).join('')}
-    <p>${esc(m.story).replace(/\n/g,'<br>')}</p><p class="small">${esc(m.credit)}${m.year ? ' · ' + esc(m.year) : ''}</p>`;
+    ${link ? `<iframe class="cq-media ${link.site.toLowerCase()}" src="${link.embed}" title="${link.site} player" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    <p class="small"><a href="${esc(link.url)}" target="_blank" rel="noopener">Open on ${link.site}</a></p>` : ''}
+    <p>${esc(words).replace(/\n/g,'<br>')}</p><p class="small">${esc(m.credit)}${m.year ? ' · ' + esc(m.year) : ''}</p>`;
   $('#patchDialog').showModal();
 };
 $('#patchDialog').addEventListener('close', () => $('#patchDialog').querySelectorAll('iframe').forEach(f => f.remove()));
