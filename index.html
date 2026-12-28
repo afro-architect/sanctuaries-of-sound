@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sanctuary in Sound — community quilt archive (prototype)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Courier+Prime:wght@400;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <pattern id="floral" width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+   <rect width="60" height="60" fill="#efe6d6"/>
+   <path d="M8 40 C 18 30, 26 30, 34 18" stroke="#4b4f8f" stroke-width="2.2" fill="none"/>
+   <ellipse cx="16" cy="32" rx="7" ry="3.6" fill="#5d62a6" transform="rotate(-40 16 32)"/>
+   <ellipse cx="27" cy="24" rx="7" ry="3.4" fill="#4b4f8f" transform="rotate(30 27 24)"/>
+   <ellipse cx="35" cy="15" rx="6" ry="3.2" fill="#6a6fb2" transform="rotate(-60 35 15)"/>
+   <path d="M44 56 c4-6 10-6 12-2 c-2 4-8 6-12 2z" fill="#5d62a6"/>
+   <circle cx="50" cy="44" r="5" fill="#4b4f8f"/><circle cx="46" cy="40" r="3" fill="#6a6fb2"/>
+   <ellipse cx="6" cy="6" rx="5" ry="2.6" fill="#5d62a6" transform="rotate(20 6 6)"/>
+  </pattern>
+ </defs>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+ <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="sidenav">Menu</button>
+ <span class="topbar-title">Sanctuary in Sound</span>
+</header>
+
+<nav class="sidenav" id="sidenav" aria-label="Archive sections">
+ <div class="brand">
+  <span class="label-tape">a community quilt</span>
+  <h1>Sanctuary<br>in Sound</h1>
+  <p>Queer BIPOC DJs and the Bay Area dance floors that held us.</p>
+ </div>
+ <ul>
+  <li><button data-view="quilt" class="active"><span class="dot"></span>The quilt</button></li>
+  <li><button data-view="people"><span class="dot"></span>DJs &amp; people</button></li>
+  <li><button data-view="places"><span class="dot"></span>Venues &amp; parties</button></li>
+  <li><button data-view="tell" class="cta"><span class="dot"></span>Share a memory</button></li>
+  <li><button data-view="care"><span class="dot"></span>Consent &amp; care</button></li>
+  <li><button data-view="fieldwork"><span class="dot"></span>Fieldwork &amp; roadmap</button></li>
+ </ul>
+ <p class="proto-note">Prototype. Nothing you type or record here leaves your device.</p>
+</nav>
+<div class="scrim" id="scrim" hidden></div>
+
+<main id="main" tabindex="-1">
+
+ <!-- QUILT -->
+ <section class="view" id="view-quilt" aria-labelledby="h-quilt">
+  <div class="view-head">
+   <p class="step-tag">What this page is</p>
+   <h2 id="h-quilt">Every square holds a person or a place</h2>
+   <p class="lede">Tap a square to open its patch. Filter to find a DJ, party, venue or decade. Squares marked <em class="lead-chip">lead</em> are still being researched, and you might know the missing piece.</p>
+  </div>
+  <div class="filters" role="group" aria-label="Filter the quilt">
+   <label>Show<select id="fType"><option value="all">Everything</option><option value="person">DJs &amp; people</option><option value="place">Venues &amp; parties</option></select></label>
+   <label>Decade<select id="fDecade"><option value="all">All decades</option></select></label>
+   <label>Where<select id="fCity"><option value="all">All the Bay</option></select></label>
+   <label>Research status<select id="fStatus"><option value="all">Any</option><option>Documented</option><option>Lead</option><option>Context</option></select></label>
+   <label class="search">Search<input id="fSearch" type="search" placeholder="Name, venue, genre"></label>
+  </div>
+  <p class="count" id="quiltCount" aria-live="polite"></p>
+  <div class="quilt" id="quilt"></div>
+  <p class="next-hint">Next: open a square, or <button class="linkish" data-view="tell">add your own memory</button>.</p>
+ </section>
+
+ <!-- PEOPLE -->
+ <section class="view" id="view-people" hidden aria-labelledby="h-people">
+  <div class="view-head">
+   <p class="step-tag">Directory</p>
+   <h2 id="h-people">DJs and musical space-makers</h2>
+   <p class="lede">A research inventory, not an identity roster. <b>Documented</b> means the role is supported by a source. <b>Lead</b> needs confirmation. <b>Context</b> records important people whose DJ or BIPOC status is not established.</p>
+  </div>
+  <div class="cards" id="peopleList"></div>
+ </section>
+
+ <!-- PLACES -->
+ <section class="view" id="view-places" hidden aria-labelledby="h-places">
+  <div class="view-head">
+   <p class="step-tag">Directory</p>
+   <h2 id="h-places">Venues and parties</h2>
+   <p class="lede">The rooms, bars and daytime parties where music became sanctuary. Image links are candidates, not permissions.</p>
+  </div>
+  <div class="cards" id="placesList"></div>
+ </section>
+
+ <!-- TELL -->
+ <section class="view" id="view-tell" hidden aria-labelledby="h-tell">
+  <div class="view-head">
+   <p class="step-tag" id="tellStepTag">Step 1 of 5</p>
+   <h2 id="h-tell">Share a memory</h2>
+   <p class="lede">No account needed. Take your time; you can skip any question. In this prototype, nothing is sent or saved anywhere.</p>
+  </div>
+  <ol class="stepper" id="stepper" aria-label="Steps">
+   <li>Choose</li><li>Tell</li><li>Patch</li><li>Permissions</li><li>Review</li>
+  </ol>
+
+  <form id="tellForm" novalidate>
+   <fieldset class="step" data-step="0">
+    <legend>Which memory are you bringing?</legend>
+    <p class="ask">Pick any that fit. If yours is not listed, write it in.</p>
+    <div class="chips" id="memoryChips"></div>
+    <label class="field">Something else (a DJ, party or place)<input name="other" type="text"></label>
+    <label class="field">About what year was it?<input name="year" type="text" inputmode="numeric" placeholder="e.g. around 1998"></label>
+    <p class="what-next">Next: tell the story in words, your voice, or both.</p>
+   </fieldset>
+
+   <fieldset class="step" data-step="1" hidden>
+    <legend>Tell your story</legend>
+    <p class="ask">Use the prompts if they help. Tap one to add it as a heading.</p>
+    <div class="prompt-list" id="promptList"></div>
+    <label class="field">Your memory<textarea name="story" rows="7"></textarea></label>
+    <div class="recorder">
+     <p class="ask"><b>Or record it.</b> The recording stays in this browser tab.</p>
+     <div class="rec-row">
+      <button type="button" class="btn" id="recBtn">Start recording</button>
+      <span id="recStatus" aria-live="polite">Not recording</span>
+     </div>
+     <audio id="recPlayback" controls hidden></audio>
+    </div>
+    <p class="what-next">Next: make a small quilt square for your memory.</p>
+   </fieldset>
+
+   <fieldset class="step" data-step="2" hidden>
+    <legend>Make your patch</legend>
+    <p class="ask">Pick a piece, then tap a space in the square to place it. Tap a placed piece to remove it. Three to six pieces is a good patch.</p>
+    <div class="maker">
+     <div class="palette" id="palette" role="listbox" aria-label="Patch pieces"></div>
+     <div class="patch-grid" id="patchGrid" aria-label="Your patch, 3 by 3"></div>
+    </div>
+    <label class="field">Add your own photo or flyer (stays on your device)<input type="file" id="ownImage" accept="image/*"></label>
+    <p class="small">If you upload an album cover or someone else's photo, note who made it. Owning a copy does not always mean owning the right to share it.</p>
+    <p class="what-next">Next: decide what can be shared, and how you are credited.</p>
+   </fieldset>
+
+   <fieldset class="step" data-step="3" hidden>
+    <legend>Choose permissions</legend>
+    <p class="ask">Each part of your contribution has its own choice. You can change your mind later and ask us to remove it.</p>
+    <div class="perm" id="permRows"></div>
+    <fieldset class="sub">
+     <legend>How would you like to be credited?</legend>
+     <label class="radio"><input type="radio" name="credit" value="name" checked> By name</label>
+     <label class="radio"><input type="radio" name="credit" value="initials"> Initials or a chosen name</label>
+     <label class="radio"><input type="radio" name="credit" value="anon"> Anonymous</label>
+     <label class="field" id="creditNameWrap">Name to show<input name="creditName" type="text"></label>
+    </fieldset>
+    <label class="field">A way to reach you, if you want follow-up (optional)<input name="contact" type="text" placeholder="email or phone"></label>
+    <p class="what-next">Next: look it over before it goes to the review circle.</p>
+   </fieldset>
+
+   <fieldset class="step" data-step="4" hidden>
+    <legend>Review your contribution</legend>
+    <p class="ask">This is what a reviewer would see. Nothing is published until a person reviews it with care.</p>
+    <div id="reviewBox" class="review"></div>
+   </fieldset>
+
+   <div class="step-nav">
+    <button type="button" class="btn ghost" id="backBtn">Back</button>
+    <button type="button" class="btn primary" id="nextBtn">Next</button>
+   </div>
+  </form>
+  <div id="thanks" class="thanks" hidden>
+   <h3>Thank you for trusting us with this</h3>
+   <p>In the full archive, your memory would go to a private review queue. A volunteer would read it, check the permissions you chose, and reach out if you left contact details. In this prototype it was not sent anywhere.</p>
+   <button class="btn" id="againBtn">Share another memory</button>
+  </div>
+ </section>
+
+ <!-- CARE -->
+ <section class="view" id="view-care" hidden aria-labelledby="h-care">
+  <div class="view-head">
+   <p class="step-tag">How we hold your story</p>
+   <h2 id="h-care">Consent and care</h2>
+   <p class="lede">Sharing a memory should feel like telling it to someone who cares, not filling out a form.</p>
+  </div>
+  <div class="care-grid">
+   <article><h3>Nothing goes live on its own</h3><p>Every submission waits in a private queue until a person reviews it. Raw submissions are never published automatically.</p></article>
+   <article><h3>You choose, piece by piece</h3><p>Text, audio and images each get their own permission: public, credited, anonymous, or kept private for the archive only.</p></article>
+   <article><h3>You can take it back</h3><p>You can ask for your contribution to be removed at any time.</p></article>
+   <article><h3>Everyone can read it</h3><p>Recordings get transcripts. Images get descriptions and credits.</p></article>
+   <article><h3>Rights are tracked</h3><p>A person who uploads an album cover or photo may not own its reproduction rights. We record who made each image and its permission status.</p></article>
+   <article><h3>Kept safe over time</h3><p>Backups, a clear retention policy, and a preservation plan, because free storage tiers are not a plan.</p></article>
+  </div>
+ </section>
+
+ <!-- FIELDWORK -->
+ <section class="view" id="view-fieldwork" hidden aria-labelledby="h-field">
+  <div class="view-head">
+   <p class="step-tag">Behind the quilt</p>
+   <h2 id="h-field">Fieldwork and roadmap</h2>
+  </div>
+  <div class="field-cols">
+   <article class="paper">
+    <h3>Fieldwork priorities</h3>
+    <ul>
+     <li>Reconnect with the elder at Mango about the unidentified Club Q DJ active roughly 30 years ago, and seek oral-history consent.</li>
+     <li>Review Club Q flyers and the Page Hodel papers.</li>
+     <li>For every image and recording, identify the creator and permission status before it joins the quilt.</li>
+    </ul>
+    <h3>Open leads</h3>
+    <ul id="leadList"></ul>
+   </article>
+   <article class="paper">
+    <h3>Build phases</h3>
+    <ol class="phases">
+     <li class="now"><b>Phase 1 · this prototype</b> Curated directory, searchable quilt, source and rights tracking.</li>
+     <li><b>Phase 2</b> Guided text and audio contributions, photo selection, moderation dashboard.</li>
+     <li><b>Phase 3</b> Community quilt that grows, captions and audio excerpts, AR links from the physical quilt.</li>
+     <li><b>Phase 4</b> Long-term preservation, exports, oral-history partnerships, recurring backups.</li>
+    </ol>
+    <h3>Where it lives</h3>
+    <p>Public site and curated JSON directory on GitHub Pages. Private submissions in Supabase, with larger media moving to Cloudflare R2 as the archive grows. Raw recordings never go in the public repository.</p>
+   </article>
+   <figure class="paper proto-fig">
+    <img src="collage.jpg" alt="The first paper collage prototype: indigo floral squares alternate with cream squares, with hand-cut vinyl records, the words feel divine, El Rio, joy, wonder and Sunday, copper fringe, a glowing hand, and a woman at a piano.">
+    <figcaption>The paper prototype this site's look comes from.</figcaption>
+   </figure>
+  </div>
+ </section>
+</main>
+
+<dialog id="patchDialog" aria-labelledby="dlgTitle">
+ <div class="dlg-inner">
+  <button class="close" id="dlgClose" aria-label="Close patch">Close</button>
+  <div id="dlgBody"></div>
+ </div>
+</dialog>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
