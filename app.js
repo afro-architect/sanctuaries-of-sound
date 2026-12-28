@@ -23,22 +23,24 @@ function show(view){
 document.addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) { e.preventDefault(); show(b.dataset.view); } });
 
 /* ---------- quilt ---------- */
-const floralSVG = '<svg class="bg" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="100%" height="100%" fill="url(#floral)"/></svg>';
 const decades = [...new Set(items.flatMap(i => i.decades))].sort();
 decades.forEach(d => $('#fDecade').insertAdjacentHTML('beforeend', `<option>${d}</option>`));
 [...new Set(items.map(i => i.city))].sort().forEach(c => $('#fCity').insertAdjacentHTML('beforeend', `<option>${esc(c)}</option>`));
 
-function square(it, idx){
- const floral = idx % 2 === 1;
- const fringe = false;
- let art = '';
- if (it.type === 'person') art = `<div class="rec"><span class="ini">${esc(initials(it.name))}</span></div>`;
- else art = `<div class="place-word">${it.name.split(/\s+/).map(w=>`<span>${esc(w)}</span>`).join('')}</div>`;
- const st = it.type==='person' ? `<span class="status ${it.status}">${it.status==='Lead'?'lead':it.status.toLowerCase()}</span>` : '';
- return `<button class="sq ${floral?'floral':''} ${fringe?'fringe':''}" data-id="${it.id}" aria-label="Open patch: ${esc(it.name)}, ${esc(it.type==='person'?it.role:it.kind)}">
-  ${floral?floralSVG:''}${st}${art}
-  <span class="tag"><b>${esc(it.name)}</b><small>${esc(it.era)}</small></span></button>`;
+const FAB = {mango:'Mango', soulovely:'Soulovely', clubq:'Club Q', skin:'SKIN', other:'Other rooms'};
+function fabric(it){
+ const names = it.type==='person' ? it.spaces.join(' ') : it.name;
+ return /Mango/.test(names)?'mango':/Soulovely/.test(names)?'soulovely':/Club Q/.test(names)?'clubq':/SKIN/.test(names)?'skin':'other';
 }
+function square(it){
+ const label = it.type==='person' ? (it.status==='Lead'?'lead':it.status.toLowerCase()) : it.kind.toLowerCase();
+ return `<button class="sq f-${fabric(it)} ${it.type}" data-id="${it.id}" aria-label="Open patch: ${esc(it.name)}, ${esc(it.type==='person'?it.role:it.kind)}, ${FAB[fabric(it)]} frame">
+  <span class="panel"><span class="status ${it.type==='person'?it.status:''}">${esc(label)}</span><b>${esc(it.name)}</b><small>${esc(it.era)}</small></span></button>`;
+}
+const medallion = `<div class="medallion"><div><p class="step-tag">The center of the quilt</p>
+ <h3>Where music became sanctuary</h3>
+ <p>The people and rooms around this center are waiting on your memories.</p>
+ <button class="btn primary" data-view="tell">Share a memory</button></div></div>`;
 function renderQuilt(){
  const t=$('#fType').value,d=$('#fDecade').value,c=$('#fCity').value,s=$('#fStatus').value,q=$('#fSearch').value.trim().toLowerCase();
  const list = items.filter(i =>
@@ -48,9 +50,10 @@ function renderQuilt(){
  // interleave people & places for quilt rhythm
  const p=list.filter(i=>i.type==='person'), v=list.filter(i=>i.type==='place'), mix=[];
  while(p.length||v.length){ if(p.length)mix.push(p.shift()); if(p.length)mix.push(p.shift()); if(v.length)mix.push(v.shift()); }
- $('#quilt').innerHTML = mix.length ? mix.map(square).join('') :
-  `<div class="empty"><p>No squares match yet. That might be a gap in the archive.</p><button class="btn" data-view="tell">Share a memory that fills it</button></div>`;
- $('#quiltCount').textContent = `${mix.length} of ${items.length} squares`;
+ const whole = mix.length===items.length;
+ $('#quilt').innerHTML = mix.length ? (whole?medallion:'') + mix.map(square).join('') :
+  `<div class="empty"><p>No blocks match yet. That might be a gap in the archive.</p><button class="btn" data-view="tell">Share a memory that fills it</button></div>`;
+ $('#quiltCount').textContent = `${mix.length} of ${items.length} blocks`;
 }
 ['fType','fDecade','fCity','fStatus'].forEach(id => $('#'+id).onchange = renderQuilt);
 $('#fSearch').oninput = renderQuilt;
@@ -112,19 +115,21 @@ $('#promptList').innerHTML = A.prompts.map(p=>`<button type="button">${esc(p)}</
 $('#promptList').onclick = e => { const b=e.target.closest('button'); if(!b)return; const ta=document.querySelector('[name=story]'); ta.value += (ta.value?'\n\n':'') + b.textContent + '\n'; ta.focus(); };
 
 // pieces
+const fab = k => `<span class="swatch f-${k}"></span>`;
 const PIECES = [
- {id:'floral',label:'Indigo floral fabric',html:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="url(#floral)"/></svg>'},
- {id:'record',label:'Vinyl record',html:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#fbf8f1"/><circle cx="30" cy="30" r="24" fill="#1f1f22"/><circle cx="30" cy="30" r="18" fill="none" stroke="#333" /><circle cx="30" cy="30" r="9" fill="#f6f1e7"/></svg>'},
- {id:'sun',label:'Glowing hand and sun',html:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#fbf8f1"/><circle cx="30" cy="26" r="17" fill="#f2c230"/><circle cx="30" cy="26" r="11" fill="#9b7fd0"/><circle cx="30" cy="26" r="6" fill="#fff"/><path d="M12 50 q18 -12 36 0" stroke="#e9a3a0" stroke-width="7" fill="none" stroke-linecap="round"/></svg>'},
- {id:'keys',label:'Piano keys',html:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#e9e4da"/><rect x="6" y="18" width="48" height="26" fill="#fff" stroke="#222"/>'+[0,1,2,3,4,5].map(i=>`<line x1="${6+i*8}" y1="18" x2="${6+i*8}" y2="44" stroke="#222"/>`).join('')+[0,1,3,4].map(i=>`<rect x="${11+i*8}" y="18" width="5" height="15" fill="#222"/>`).join('')+'</svg>'},
- {id:'fringe',label:'Copper fringe',html:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#fbf8f1"/>'+[...Array(8)].map((_,i)=>`<rect x="${8+i*5.5}" y="12" width="4" height="${30+(i%3)*6}" fill="${['#b8642e','#e7a56e','#7c3e17'][i%3]}"/>`).join('')+'</svg>'},
+ {id:'mango',label:'Triangle fabric',html:fab('mango')},
+ {id:'soulovely',label:'Diagonal stripe fabric',html:fab('soulovely')},
+ {id:'clubq',label:'Checkerboard fabric',html:fab('clubq')},
+ {id:'skin',label:'Dot fabric',html:fab('skin')},
+ {id:'other',label:'Tick-mark fabric',html:fab('other')},
+ {id:'record',label:'Vinyl record',html:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#f4eee2"/><circle cx="30" cy="30" r="24" fill="#151316"/><circle cx="30" cy="30" r="18" fill="none" stroke="#444"/><circle cx="30" cy="30" r="9" fill="#e7b53c"/></svg>'},
  {id:'divine',label:'Word: feel divine',html:'<span class="word white">feel divine</span>'},
  {id:'joy',label:'Word: joy',html:'<span class="word">Joy</span>'},
  {id:'wonder',label:'Word: wonder',html:'<span class="word white">wonder</span>'},
  {id:'sunday',label:'Word: Sunday',html:'<span class="word white">SUNDAY</span>'},
  {id:'elrio',label:'Word: El Rio',html:'<span class="word blue">EL RIO</span>'},
  {id:'imagine',label:'Word: imagine',html:'<span class="word blue">imagine</span>'},
- {id:'blank',label:'Cream fabric',html:'<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#fbf8f1"/></svg>'}
+ {id:'blank',label:'Cream fabric',html:'<span class="swatch"></span>'}
 ];
 function pieceHTML(id){ if(id==='own') return `<img src="${state.ownImg}" alt="Your photo">`; return PIECES.find(p=>p.id===id).html; }
 function renderPalette(){

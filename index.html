@@ -9,21 +9,6 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
- <defs>
-  <pattern id="floral" width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
-   <rect width="60" height="60" fill="#efe6d6"/>
-   <path d="M8 40 C 18 30, 26 30, 34 18" stroke="#4b4f8f" stroke-width="2.2" fill="none"/>
-   <ellipse cx="16" cy="32" rx="7" ry="3.6" fill="#5d62a6" transform="rotate(-40 16 32)"/>
-   <ellipse cx="27" cy="24" rx="7" ry="3.4" fill="#4b4f8f" transform="rotate(30 27 24)"/>
-   <ellipse cx="35" cy="15" rx="6" ry="3.2" fill="#6a6fb2" transform="rotate(-60 35 15)"/>
-   <path d="M44 56 c4-6 10-6 12-2 c-2 4-8 6-12 2z" fill="#5d62a6"/>
-   <circle cx="50" cy="44" r="5" fill="#4b4f8f"/><circle cx="46" cy="40" r="3" fill="#6a6fb2"/>
-   <ellipse cx="6" cy="6" rx="5" ry="2.6" fill="#5d62a6" transform="rotate(20 6 6)"/>
-  </pattern>
- </defs>
-</svg>
-
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="topbar">
@@ -42,6 +27,7 @@
   <li><button data-view="people"><span class="dot"></span>DJs &amp; people</button></li>
   <li><button data-view="places"><span class="dot"></span>Venues &amp; parties</button></li>
   <li><button data-view="tell" class="cta"><span class="dot"></span>Share a memory</button></li>
+  <li><button data-view="lineage"><span class="dot"></span>Quilt lineage</button></li>
   <li><button data-view="care"><span class="dot"></span>Consent &amp; care</button></li>
   <li><button data-view="fieldwork"><span class="dot"></span>Fieldwork &amp; roadmap</button></li>
  </ul>
@@ -55,8 +41,8 @@
  <section class="view" id="view-quilt" aria-labelledby="h-quilt">
   <div class="view-head">
    <p class="step-tag">What this page is</p>
-   <h2 id="h-quilt">Every square holds a person or a place</h2>
-   <p class="lede">Tap a square to open its patch. Filter to find a DJ, party, venue or decade. Squares marked <em class="lead-chip">lead</em> are still being researched, and you might know the missing piece.</p>
+   <h2 id="h-quilt">Every block holds a person or a place</h2>
+   <p class="lede">Tap a block to open its patch. Each frame fabric marks a dance floor. Filter to find a DJ, party, venue or decade. Blocks marked <em class="lead-chip">lead</em> are still being researched, and you might know the missing piece.</p>
   </div>
   <div class="filters" role="group" aria-label="Filter the quilt">
    <label>Show<select id="fType"><option value="all">Everything</option><option value="person">DJs &amp; people</option><option value="place">Venues &amp; parties</option></select></label>
@@ -66,8 +52,11 @@
    <label class="search">Search<input id="fSearch" type="search" placeholder="Name, venue, genre"></label>
   </div>
   <p class="count" id="quiltCount" aria-live="polite"></p>
-  <div class="quilt" id="quilt"></div>
-  <p class="next-hint">Next: open a square, or <button class="linkish" data-view="tell">add your own memory</button>.</p>
+  <ul class="key" aria-label="Frame fabrics">
+   <li><span class="swatch f-mango"></span>Mango</li><li><span class="swatch f-soulovely"></span>Soulovely</li><li><span class="swatch f-clubq"></span>Club Q</li><li><span class="swatch f-skin"></span>SKIN</li><li><span class="swatch f-other"></span>Other rooms</li>
+  </ul>
+  <div class="binding"><div class="quilt" id="quilt"></div></div>
+  <p class="next-hint">Next: open a block, or <button class="linkish" data-view="tell">add your own memory</button>.</p>
  </section>
 
  <!-- PEOPLE -->
@@ -172,6 +161,21 @@
   </div>
  </section>
 
+ <!-- LINEAGE -->
+ <section class="view" id="view-lineage" hidden aria-labelledby="h-lineage">
+  <div class="view-head">
+   <p class="step-tag">Where this quilt comes from</p>
+   <h2 id="h-lineage">Quilt lineage</h2>
+   <p class="lede">Draft wording, to be rewritten in the maker's own voice.</p>
+  </div>
+  <div class="field-cols">
+   <article class="paper"><h3>Quilts in a museum</h3><p>At a BAMFA exhibit, a quilt commemorating the history of Black dockworkers in Bayview Hunters Point showed how portraits and documents can surround a central story. Another showed that a quilt can be more than a grid: it can be textured, and use different geometries to make frames.</p></article>
+   <article class="paper"><h3>Quilts as media</h3><p>A first quilting class in March made quilts easier to notice. In June, a Community Works quilt introduced the idea of quilts as media for telling stories.</p></article>
+   <article class="paper"><h3>A community quilt</h3><p>Contributed through the West Oakland chapter of the African American Quilters Guild. The finished quilt was included in the Library of Congress.</p></article>
+   <figure class="paper proto-fig"><img src="my-quilts.jpg" alt="Two handmade quilts draped over chairs: a narrow cream runner with brush calligraphy and red seals, bound in black and gray, and a black and white quilt with zigzags, chevrons and floral squares between black strips."><figcaption>Two quilts made in January 2026 as gifts for friends and family.</figcaption></figure>
+  </div>
+ </section>
+
  <!-- CARE -->
  <section class="view" id="view-care" hidden aria-labelledby="h-care">
   <div class="view-head">
@@ -217,10 +221,7 @@
     <h3>Where it lives</h3>
     <p>Public site and curated JSON directory on GitHub Pages. Private submissions in Supabase, with larger media moving to Cloudflare R2 as the archive grows. Raw recordings never go in the public repository.</p>
    </article>
-   <figure class="paper proto-fig">
-    <img src="collage.jpg" alt="The first paper collage prototype: indigo floral squares alternate with cream squares, with hand-cut vinyl records, the words feel divine, El Rio, joy, wonder and Sunday, copper fringe, a glowing hand, and a woman at a piano.">
-    <figcaption>The paper prototype this site's look comes from.</figcaption>
-   </figure>
+   
   </div>
  </section>
 </main>
