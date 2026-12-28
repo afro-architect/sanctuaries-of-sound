@@ -81,12 +81,17 @@ function placeholderArt(it){
  const pt = (r,a) => `${160+r*Math.cos(a)} ${160+r*Math.sin(a)}`;
  const rays = Array.from({length:12},(_,i)=>{ const t=i*Math.PI/6+n*.13; return `<path d="M160 160L${pt(240,t)}L${pt(240,t+.26)}z" fill="${c1}"/>`; }).join('');
  const grooves = [138,127,116].map(r=>`<circle cx="160" cy="160" r="${r}" fill="none" stroke="#555"/>`).join('');
- const center = sk ? `<image href="${esc(sk.file)}" x="55" y="55" width="210" height="210" preserveAspectRatio="xMidYMid slice" clip-path="circle(50%)"/>`
-  : `<text x="160" y="170" text-anchor="middle" font-family="serif" font-weight="700" font-size="54" fill="#151316">${it.id==='club-q-dj'?'?':esc(initials(it.name))}</text>
+ // a finished drawing gets 7-inch single proportions: the label is about half the disc
+ if (sk) return `<figure class="ph rec"><svg viewBox="0 0 320 320" role="img" aria-label="${esc(sk.alt)}, on the center label of a record"><rect width="320" height="320" fill="#f4eee2"/>${rays}
+  <circle cx="160" cy="160" r="156" fill="#151316"/>${Array.from({length:19},(_,i)=>`<circle cx="160" cy="160" r="${88+i*3.5}" fill="none" stroke="${i%6===5?'#66636b':'#37353c'}" stroke-width="${i%6===5?1.1:.7}"/>`).join('')}
+  <circle cx="160" cy="160" r="82" fill="#fbf8f1" stroke="${c2}" stroke-width="2.5"/><image href="${esc(sk.file)}" x="79" y="79" width="162" height="162" clip-path="circle(50%)"/>
+  <circle cx="160" cy="160" r="3.2" fill="#151316" stroke="#fbf8f1" stroke-width="1"/></svg>
+  <figcaption>${esc(sk.credit)} <a href="${esc(sk.file)}" target="_blank" rel="noopener">View the full drawing</a></figcaption></figure>`;
+ const center = `<text x="160" y="170" text-anchor="middle" font-family="serif" font-weight="700" font-size="54" fill="#151316">${it.id==='club-q-dj'?'?':esc(initials(it.name))}</text>
    <text x="160" y="206" text-anchor="middle" font-family="monospace" font-size="13" fill="#4a4655">sketch to come</text>`;
- return `<figure class="ph"><svg viewBox="0 0 320 320" role="img" aria-label="${sk?'Line sketch of '+esc(it.name):'Placeholder quilt patch'} at the center of a record"><rect width="320" height="320" fill="#f4eee2"/>${rays}
+ return `<figure class="ph"><svg viewBox="0 0 320 320" role="img" aria-label="Placeholder quilt patch at the center of a record"><rect width="320" height="320" fill="#f4eee2"/>${rays}
   <circle cx="160" cy="160" r="150" fill="#151316"/>${grooves}<circle cx="160" cy="160" r="108" fill="#fbf8f1" stroke="${c2}" stroke-width="6"/>${center}</svg>
-  <figcaption>${sk?esc(sk.credit):'Placeholder art, not a photo of this DJ.'}</figcaption></figure>`;
+  <figcaption>Placeholder art, not a photo of this DJ.</figcaption></figure>`;
 }
 function narration(it){
  return `<div class="narr"><b>Listen</b><p class="small">Placeholder narration in an AI voice (Voice 3, Gemini Gacrux), not this DJ speaking.</p>
