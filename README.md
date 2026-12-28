@@ -10,7 +10,7 @@ Site: https://afro-architect.github.io/sanctuaries-of-sound/
 - Quilt lineage, consent and care notes, and sharing by QR code, email or Instagram
 
 ## Still in progress (no ship date set)
-- **Preview only until the Google script is redeployed:** recordings, patches, video and audio go to a private Google Drive folder, and approved, public items appear in the Community quilt (setup in `apps-script/Code.gs`).
+- Uploads (up to 3 video or audio files, 30 MB each) go to a private Google Drive folder. Only approved, public items appear in the Community quilt (setup in `apps-script/Code.gs`).
 - DJ art is placeholder art. Artist linework is to come.
 - DJ narration is a placeholder AI voice (Gemini Gacrux), not the DJs speaking.
 - The pronunciation of "DJ EDAJ" needs checking.

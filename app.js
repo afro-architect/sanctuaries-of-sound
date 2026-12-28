@@ -219,7 +219,7 @@ function renderReview(){
  const permLabel = v => ({public:'Public, with credit',anon:'Public, anonymous',archive:'Archive only',none:'Do not keep'})[v];
  const credit = f.get('credit')==='anon' ? 'Anonymous' : (f.get('creditName') || '(name not given yet)');
  $('#reviewBox').innerHTML = `<div><b>Memory of:</b> ${esc(mem)}${f.get('year')?' · '+esc(f.get('year')):''}</div>
-  <div><b>Story:</b> ${f.get('story') ? esc(f.get('story')).replace(/\n/g,'<br>') : '<span class="small">No written story</span>'}</div>
+  <div><b>Story:</b> ${f.get('story') && !state.skipStory ? esc(f.get('story')).replace(/\n/g,'<br>') : `<span class="small">${state.skipStory?'Skipped':'No written story'}</span>`}</div>
   <div><b>Recording:</b> ${state.audioURL?`<audio controls src="${state.audioURL}"></audio>`:'<span class="small">None</span>'}</div>
   <div><b>Files:</b> ${picked().length ? esc(picked().map(f=>f.name).join(', ')) : '<span class="small">None</span>'}</div>
   <div><b>Patch:</b> ${Collage.made() && !state.skipPatch?`<img class="patch-thumb" src="${Collage.dataURL()}" alt="Your patch">`:`<span class="small">${state.skipPatch?'Skipped':'No patch made'}</span>`}</div>
@@ -228,7 +228,7 @@ function renderReview(){
 }
 async function sendMemory(){
  const f = new FormData($('#tellForm')), say = t => $('#tellStatus').textContent = t;
- const permission = f.get('perm-story'), story = permission==='none' ? '' : (f.get('story')||'').trim();
+ const permission = f.get('perm-story'), story = permission==='none' || state.skipStory ? '' : (f.get('story')||'').trim();
  const files = [];
  if (f.get('perm-audio')!=='none'){
   picked().forEach(x => files.push({blob:x, name:x.name, permission:f.get('perm-audio')}));
