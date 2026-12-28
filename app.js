@@ -43,7 +43,7 @@ function fabric(it){
 function square(it){
  const label = it.type==='person' ? (it.status==='Lead'?'lead':it.status.toLowerCase()) : it.kind.toLowerCase();
  return `<button class="sq f-${fabric(it)} ${it.type}" data-id="${it.id}" aria-label="Open patch: ${esc(it.name)}, ${esc(it.type==='person'?it.role:it.kind)}, ${FAB[fabric(it)]} frame">
-  <span class="panel"><span class="status ${it.type==='person'?it.status:''}">${esc(label)}</span><b>${esc(it.name)}</b><small>${esc(it.era)}</small></span></button>`;
+  <span class="panel"><span class="status ${it.type==='person'?it.status:''}">${esc(label)}</span>${window.SKETCHES[it.id]?`<img class="sq-art" src="${esc(window.SKETCHES[it.id].thumb||window.SKETCHES[it.id].file)}" alt="">`:''}<b>${esc(it.name)}</b><small>${esc(it.era)}</small></span></button>`;
 }
 const medallion = `<div class="medallion"><div><p class="step-tag">The center of the quilt</p>
  <h3>Where music became sanctuary</h3>
@@ -81,12 +81,8 @@ function placeholderArt(it){
  const pt = (r,a) => `${160+r*Math.cos(a)} ${160+r*Math.sin(a)}`;
  const rays = Array.from({length:12},(_,i)=>{ const t=i*Math.PI/6+n*.13; return `<path d="M160 160L${pt(240,t)}L${pt(240,t+.26)}z" fill="${c1}"/>`; }).join('');
  const grooves = [138,127,116].map(r=>`<circle cx="160" cy="160" r="${r}" fill="none" stroke="#555"/>`).join('');
- // a finished drawing gets 7-inch single proportions: the label is about half the disc
- if (sk) return `<figure class="ph rec"><svg viewBox="0 0 320 320" role="img" aria-label="${esc(sk.alt)}, on the center label of a record"><rect width="320" height="320" fill="#f4eee2"/>${rays}
-  <circle cx="160" cy="160" r="156" fill="#151316"/>${Array.from({length:19},(_,i)=>`<circle cx="160" cy="160" r="${88+i*3.5}" fill="none" stroke="${i%6===5?'#66636b':'#37353c'}" stroke-width="${i%6===5?1.1:.7}"/>`).join('')}
-  <circle cx="160" cy="160" r="82" fill="#fbf8f1" stroke="${c2}" stroke-width="2.5"/><image href="${esc(sk.file)}" x="79" y="79" width="162" height="162" clip-path="circle(50%)"/>
-  <circle cx="160" cy="160" r="3.2" fill="#151316" stroke="#fbf8f1" stroke-width="1"/></svg>
-  <figcaption>${esc(sk.credit)} <a href="${esc(sk.file)}" target="_blank" rel="noopener">View the full drawing</a></figcaption></figure>`;
+  // a finished drawing is shown on its own, with no record or frame around it
+ if (sk) return `<figure class="art"><img src="${esc(sk.file)}" alt="${esc(sk.alt)}"><figcaption>${esc(sk.credit)} <a href="${esc(sk.file)}" target="_blank" rel="noopener">View the full drawing</a></figcaption></figure>`;
  const center = `<text x="160" y="170" text-anchor="middle" font-family="serif" font-weight="700" font-size="54" fill="#151316">${it.id==='club-q-dj'?'?':esc(initials(it.name))}</text>
    <text x="160" y="206" text-anchor="middle" font-family="monospace" font-size="13" fill="#4a4655">sketch to come</text>`;
  return `<figure class="ph"><svg viewBox="0 0 320 320" role="img" aria-label="Placeholder quilt patch at the center of a record"><rect width="320" height="320" fill="#f4eee2"/>${rays}
@@ -151,7 +147,7 @@ $('#dlgBody').addEventListener('click', e => {
 
 /* ---------- directory cards ---------- */
 $('#peopleList').innerHTML = A.people.map(p => `<article class="card"><div><span class="pill ${p.status}">${p.status}</span><span class="meta">${esc(p.role)}</span></div>
- <h3>${esc(p.name)}</h3><p>${esc(p.bio)}</p><p class="meta">${esc([p.era, p.spaces.join(', ')].filter(Boolean).join(' · '))}</p>${social(p)}
+ ${window.SKETCHES[p.id]?`<img class="card-art" src="${esc(window.SKETCHES[p.id].file)}" alt="${esc(window.SKETCHES[p.id].alt)}" loading="lazy">`:''}<h3>${esc(p.name)}</h3><p>${esc(p.bio)}</p><p class="meta">${esc([p.era, p.spaces.join(', ')].filter(Boolean).join(' · '))}</p>${social(p)}
  <button class="btn" data-open-card="${p.id}">Open patch</button></article>`).join('');
 $('#placesList').innerHTML = A.places.map(p => `<article class="card"><div><span class="pill Context">${esc(p.kind)}</span></div>
  <h3>${esc(p.name)}</h3><p>${esc(p.bio)}</p><p class="meta">${esc(p.era)} · ${esc(p.hood)}</p>${social(p)}

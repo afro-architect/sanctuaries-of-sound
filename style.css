@@ -228,3 +228,8 @@ button.cq-block{cursor:pointer;border-style:dashed}
 /* long names such as Emancipation shrink to fit their square instead of breaking */
 .panel{container-type:inline-size}
 .panel b{font-size:min(1rem,13.5cqw)}
+.sq-art{flex:1 1 0;width:100%;min-height:80px;height:0;object-fit:contain;mix-blend-mode:multiply}
+.card-art,.art img{display:block;width:100%;height:auto;margin:0 auto;border-radius:3px}
+.card-art{max-width:260px}
+.art{margin:0 0 12px}.art img{max-width:420px}
+.art figcaption{font-size:.8rem;text-align:center;margin-top:6px}
