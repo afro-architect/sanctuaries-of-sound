@@ -94,8 +94,8 @@ function placeholderArt(it){
   <figcaption>Placeholder art, not a photo of this DJ.</figcaption></figure>`;
 }
 function narration(it){
- return `<div class="narr"><b>Listen</b><p class="small">Placeholder narration in an AI voice (Voice 3, Gemini Gacrux), not this DJ speaking.</p>
-  <div class="player"><audio preload="metadata" src="audio/${it.id}.mp3"></audio>
+ return `<div class="narr"><b>Listen</b><p class="small">Placeholder narration in an AI voice (Voice 3, Gemini Gacrux), not this DJ speaking.${window.SKETCHES[it.id]?.music ? ' Her music fades in after the narration.' : ''}</p>
+  <div class="player"><audio preload="metadata" src="${window.SKETCHES[it.id]?.music || `audio/${it.id}.mp3`}"></audio>
   <button type="button" class="play" aria-label="Play narration about ${esc(it.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5l12 7-12 7z"/><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
   <div class="wave"><div class="bars" aria-hidden="true">${window.PEAKS[it.id].map(h=>`<i style="height:${h}%"></i>`).join('')}</div>
   <input type="range" class="seek" min="0" max="100" step="0.1" value="0" aria-label="Position in narration"></div>
