@@ -71,7 +71,7 @@ $('#quilt').onclick = e => { const b = e.target.closest('.sq'); if (b) openPatch
 /* ---------- patch dialog ---------- */
 const dlg = $('#patchDialog');
 $('#dlgClose').onclick = () => dlg.close();
-dlg.addEventListener('close', () => dlg.querySelectorAll('audio').forEach(a=>a.pause()));
+dlg.addEventListener('close', () => dlg.querySelectorAll('audio, video').forEach(a=>a.pause()));
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 function links(arr){ return arr.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(host(u))}</a>`).join(', '); }
 /* placeholder patch art and narration for DJ windows: no likeness of anyone */
@@ -82,10 +82,10 @@ function placeholderArt(it){
  const rays = Array.from({length:12},(_,i)=>{ const t=i*Math.PI/6+n*.13; return `<path d="M160 160L${pt(240,t)}L${pt(240,t+.26)}z" fill="${c1}"/>`; }).join('');
  const grooves = [138,127,116].map(r=>`<circle cx="160" cy="160" r="${r}" fill="none" stroke="#555"/>`).join('');
  // a finished drawing gets 7-inch single proportions: the label is about half the disc
- if (sk) return `<figure class="ph rec"><svg viewBox="0 0 320 320" role="img" aria-label="${esc(sk.alt)}, on the center label of a record"><rect width="320" height="320" fill="#f4eee2"/>${rays}
+ if (sk) return `<figure class="ph rec"><div class="rec-disc"><svg viewBox="0 0 320 320" role="img" aria-label="${esc(sk.alt)}, on the center label of a record"><rect width="320" height="320" fill="#f4eee2"/>${rays}
   <circle cx="160" cy="160" r="156" fill="#151316"/>${Array.from({length:19},(_,i)=>`<circle cx="160" cy="160" r="${88+i*3.5}" fill="none" stroke="${i%6===5?'#66636b':'#37353c'}" stroke-width="${i%6===5?1.1:.7}"/>`).join('')}
   <circle cx="160" cy="160" r="82" fill="#fbf8f1" stroke="${c2}" stroke-width="2.5"/><image href="${esc(sk.file)}" x="79" y="79" width="162" height="162" clip-path="circle(50%)"/>
-  <circle cx="160" cy="160" r="3.2" fill="#151316" stroke="#fbf8f1" stroke-width="1"/></svg>
+  <circle cx="160" cy="160" r="3.2" fill="#151316" stroke="#fbf8f1" stroke-width="1"/></svg>${sk.loop && !matchMedia('(prefers-reduced-motion: reduce)').matches ? `<video class="rec-loop" src="${esc(sk.loop)}" poster="${esc(sk.file)}" autoplay muted loop playsinline aria-hidden="true"></video>` : ''}</div>
   <figcaption>${esc(sk.credit)} <a href="${esc(sk.file)}" target="_blank" rel="noopener">View the full drawing</a></figcaption></figure>`;
  const center = `<text x="160" y="170" text-anchor="middle" font-family="serif" font-weight="700" font-size="54" fill="#151316">${it.id==='club-q-dj'?'?':esc(initials(it.name))}</text>
    <text x="160" y="206" text-anchor="middle" font-family="monospace" font-size="13" fill="#4a4655">sketch to come</text>`;
@@ -144,6 +144,7 @@ function openPatch(id){
   ${it.type==='person' && /DJ|MC/.test(it.role) && it.id!=='club-q-dj' ? `<button class="btn" data-memories="${it.id}">See memories</button>` : ''}</div>
   <button class="btn primary share-below" data-remember="${it.id}">Share a memory of ${esc(it.name)}</button>`;
  if (!dlg.open) dlg.showModal();
+ $('#dlgBody').querySelector('.rec-loop')?.play().catch(()=>{}); // the poster stays if the browser blocks autoplay
 }
 $('#dlgBody').addEventListener('click', e => {
  const o = e.target.closest('[data-open]'); if (o) openPatch(o.dataset.open);
