@@ -113,9 +113,13 @@ function paintPlayer(e){
  seek.value = pct; fillWave(p, pct);
  p.querySelector('.time').textContent = clock(au.currentTime) + (d ? ' / '+clock(d) : '');
 }
-['loadedmetadata','timeupdate','play','pause','ended'].forEach(t => $('#dlgBody').addEventListener(t, paintPlayer, true));
-$('#dlgBody').addEventListener('click', e => { const b = e.target.closest('.play'); if (!b) return; const au = b.parentElement.querySelector('audio'); au.paused ? au.play().catch(()=>{ b.parentElement.querySelector('.time').textContent='Could not play'; }) : au.pause(); });
-$('#dlgBody').addEventListener('input', e => { if (!e.target.matches('.seek')) return; const au = e.target.closest('.player').querySelector('audio'); if (au.duration) au.currentTime = e.target.value/100*au.duration; fillWave(e.target.closest('.player'), +e.target.value); });
+// same player in the pop-ups and in Quilt lineage
+$('#view-lineage .bars').innerHTML = window.PEAKS['quilt-intent'].map(h=>`<i style="height:${h}%"></i>`).join('');
+[$('#dlgBody'), $('#view-lineage')].forEach(box => {
+['loadedmetadata','timeupdate','play','pause','ended'].forEach(t => box.addEventListener(t, paintPlayer, true));
+box.addEventListener('click', e => { const b = e.target.closest('.play'); if (!b) return; const au = b.parentElement.querySelector('audio'); au.paused ? au.play().catch(()=>{ b.parentElement.querySelector('.time').textContent='Could not play'; }) : au.pause(); });
+box.addEventListener('input', e => { if (!e.target.matches('.seek')) return; const au = e.target.closest('.player').querySelector('audio'); if (au.duration) au.currentTime = e.target.value/100*au.duration; fillWave(e.target.closest('.player'), +e.target.value); });
+});
 const social = it => it.links ? `<p class="social">${it.links.map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(it.name)} on ${esc(l)}">${esc(l)}</a>`).join('')}</p>` : '';
 const fixLink = it => `mailto:theafroarchitect@gmail.com?subject=${encodeURIComponent('Sanctuaries of Sound correction: '+it.name)}&body=${encodeURIComponent('Card: '+it.name+'\n\nWhat should change:\n\nWhere we can check it (link, optional):\n\nYour connection to this card (optional):\n')}`;
 window.openPatch = openPatch;
