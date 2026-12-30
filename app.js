@@ -17,6 +17,7 @@ function startYear(it){
  return m ? +m[2] + (m[1] ? 7 : 0) : 9999;
 }
 const byYear = list => [...list].sort((a,b) => startYear(a) - startYear(b));
+window.byYear = byYear;
 
 /* ---------- navigation ---------- */
 const nav = $('#sidenav'), scrim = $('#scrim'), menuBtn = $('#menuBtn');
@@ -36,6 +37,7 @@ decades.forEach(d => $('#fDecade').insertAdjacentHTML('beforeend', `<option>${d}
 [...new Set(items.map(i => i.city))].sort().forEach(c => $('#fCity').insertAdjacentHTML('beforeend', `<option>${esc(c)}</option>`));
 
 const FAB = {mango:'Mango', soulovely:'Soulovely', clubq:'Club Q', skin:'SKIN', other:'Other rooms'};
+window.fabric = fabric;
 function fabric(it){
  const names = it.type==='person' ? it.spaces.join(' ') : it.name;
  return /Mango/.test(names)?'mango':/Soulovely/.test(names)?'soulovely':/Club Q/.test(names)?'clubq':/SKIN/.test(names)?'skin':'other';

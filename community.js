@@ -5,7 +5,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;
 const artists = window.ARCHIVE.people.filter(p => /DJ|MC/.test(p.role) && p.id !== 'club-q-dj');
 const places = [...window.ARCHIVE.places].sort((a,b) => a.name.replace(/^The /,'').localeCompare(b.name.replace(/^The /,'')));
 const all = [...artists, ...places];
-const chosen = new Set();   // keeps the order boxes were checked
+const chosen = new Set();   // which boxes are ticked
 let memories = [], loaded = false;
 const PALS = ['#a92f27','#3b3f86','#7a3219','#1f5c4d','#5b2a5e','#151316'];
 const thumb = id => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w600`;
@@ -33,10 +33,13 @@ function count(){
 
 function blocks(){
   const out = [], used = new Set();
-  chosen.forEach(id => {
+  // Oldest first, so the quilt reads as a lineage. Undated squares go last.
+  window.byYear(all.filter(a => chosen.has(a.id))).forEach(({id}) => {
     const i = all.findIndex(a => a.id === id), a = all[i], art = window.SKETCHES[id];
-    out.push({key:'a-'+id, html:`<button type="button" class="cq-block cq-artist" data-artist="${id}" aria-label="Open patch: ${esc(a.name)}" style="--c:${PALS[i % PALS.length]}">${art ? `<img src="${esc(art.file)}" alt="${esc(art.alt)}">` : `<b>${esc(a.name)}</b>`}<small>${art ? esc(a.name) : esc(a.era)}</small></button>`});
-    memories.forEach((m,n) => {
+    // Venues and parties wear the same fabric frame and dark panel as on the main quilt.
+    if (places.includes(a)) out.push({key:'a-'+id, html:`<button type="button" class="cq-block cq-place f-${window.fabric(a)}" data-artist="${id}" aria-label="Open patch: ${esc(a.name)}"><span class="panel"><b>${esc(a.name)}</b><small>${esc(a.era)}</small></span></button>`});
+    else out.push({key:'a-'+id, html:`<button type="button" class="cq-block cq-artist" data-artist="${id}" aria-label="Open patch: ${esc(a.name)}" style="--c:${PALS[i % PALS.length]}">${art ? `<img src="${esc(art.file)}" alt="${esc(art.alt)}">` : `<b>${esc(a.name)}</b>`}<small>${art ? esc(a.name) : esc(a.era)}</small></button>`});
+    memories.map((m,n) => [m,n]).sort((a,b) => (+a[0].year || 9999) - (+b[0].year || 9999)).forEach(([m,n]) => {
       if (used.has(n) || !names(m).includes(a.name)) return;
       used.add(n);
       const pic = m.files.find(f => f.kind === 'image') || m.files.find(f => f.kind === 'video');
