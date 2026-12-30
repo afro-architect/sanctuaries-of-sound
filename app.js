@@ -189,7 +189,9 @@ const linkText = () => $('#tellForm').elements.link.value.trim();
 const linkProblem = () => linkText() && !window.parseLink(linkText()) ? 'That link will not work here. Use a YouTube video, or an Instagram post or reel.' : '';
 $('#tellForm').elements.link.oninput = () => $('#linkStatus').textContent = '';
 function renderChips(){
- const names = [...A.people.map(p=>p.name), ...A.places.map(p=>p.name)];
+ // People A to Z, then places A to Z, ignoring a leading "DJ" or "The".
+ const az = list => list.map(p=>p.name).sort((a,b)=>a.replace(/^(DJ|The) /,'').localeCompare(b.replace(/^(DJ|The) /,'')));
+ const names = [...az(A.people), ...az(A.places)];
  $('#memoryChips').innerHTML = names.map(n=>`<button type="button" class="chip" aria-pressed="${state.memories.has(n)}">${esc(n)}</button>`).join('');
 }
 $('#memoryChips').onclick = e => { const c=e.target.closest('.chip'); if(!c)return; const n=c.textContent; state.memories.has(n)?state.memories.delete(n):state.memories.add(n); c.setAttribute('aria-pressed',state.memories.has(n)); };
