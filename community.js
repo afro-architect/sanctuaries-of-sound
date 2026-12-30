@@ -77,7 +77,7 @@ async function load(){
   try {
     const out = await (await fetch(window.SUBMIT_URL + '?list=approved')).json();
     if (!out.ok) throw new Error();
-    memories = out.items;
+    memories = out.items.filter(m => !names(m).some(n => window.HIDDEN_NAMES.includes(n)));
     fetched = true;
   } catch { loaded = false; $('#cqStatus').textContent = 'Memories cannot be loaded yet. You can still arrange the squares.'; }
   draw();
