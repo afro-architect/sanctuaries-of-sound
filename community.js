@@ -3,7 +3,9 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const artists = window.ARCHIVE.people.filter(p => /DJ|MC/.test(p.role) && p.id !== 'club-q-dj');
-const chosen = new Set();   // keeps the order artists were checked
+const places = [...window.ARCHIVE.places].sort((a,b) => a.name.replace(/^The /,'').localeCompare(b.name.replace(/^The /,'')));
+const all = [...artists, ...places];
+const chosen = new Set();   // keeps the order boxes were checked
 let memories = [], loaded = false;
 const PALS = ['#a92f27','#3b3f86','#7a3219','#1f5c4d','#5b2a5e','#151316'];
 const thumb = id => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w600`;
@@ -14,13 +16,16 @@ const split = m => {
 };
 const names = m => m.memory_of.split(/,\s*/);
 
-$('#cqList').innerHTML = artists.map(a => `<label class="chip cq-chip"><input type="checkbox" value="${a.id}"> ${esc(a.name)}</label>`).join('');
+const chips = list => list.map(a => `<label class="chip cq-chip"><input type="checkbox" value="${a.id}"> ${esc(a.name)}</label>`).join('');
+$('#cqList').innerHTML = chips(artists);
+$('#cqPlaces').innerHTML = chips(places);
+const boxes = () => document.querySelectorAll('#cqList input, #cqPlaces input');
 
 let fetched = false;
-// The line above the quilt counts one artist's memories when only that artist is ticked.
+// The line above the quilt counts one artist's or place's memories when only that one is ticked.
 function count(){
   if (!fetched) return;
-  const who = chosen.size === 1 && artists.find(a => chosen.has(a.id));
+  const who = chosen.size === 1 && all.find(a => chosen.has(a.id));
   const n = who ? memories.filter(m => names(m).includes(who.name)).length : memories.length;
   const of = who ? ` of ${who.name}` : '';
   $('#cqStatus').textContent = n ? `${n} ${n === 1 ? 'memory' : 'memories'}${of} so far.` : `No memories${of} yet. Yours could be the first.`;
@@ -29,7 +34,7 @@ function count(){
 function blocks(){
   const out = [], used = new Set();
   chosen.forEach(id => {
-    const i = artists.findIndex(a => a.id === id), a = artists[i], art = window.SKETCHES[id];
+    const i = all.findIndex(a => a.id === id), a = all[i], art = window.SKETCHES[id];
     out.push({key:'a-'+id, html:`<button type="button" class="cq-block cq-artist" data-artist="${id}" aria-label="Open patch: ${esc(a.name)}" style="--c:${PALS[i % PALS.length]}">${art ? `<img src="${esc(art.file)}" alt="${esc(art.alt)}">` : `<b>${esc(a.name)}</b>`}<small>${art ? esc(a.name) : esc(a.era)}</small></button>`});
     memories.forEach((m,n) => {
       if (used.has(n) || !names(m).includes(a.name)) return;
@@ -53,7 +58,7 @@ function draw(){
   const list = blocks(), most = window.innerWidth < 600 ? 3 : 6;
   box.style.setProperty('--cols', Math.min(most, Math.max(2, Math.ceil(Math.sqrt(list.length)))));
   box.innerHTML = list.length ? list.map(b => `<div class="cq-cell" data-key="${b.key}">${b.html}</div>`).join('')
-    : '<p class="cq-empty">Check an artist above to start your quilt.</p>';
+    : '<p class="cq-empty">Check an artist, venue or party above to start your quilt.</p>';
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) box.querySelectorAll('[data-key]').forEach(el => {
     const was = before[el.dataset.key], now = el.getBoundingClientRect();
     el.animate(was ? [{transform:`translate(${was.left-now.left}px,${was.top-now.top}px) scale(${was.width/now.width})`, transformOrigin:'0 0'}, {transform:'none', transformOrigin:'0 0'}]
@@ -70,20 +75,20 @@ async function load(){
     if (!out.ok) throw new Error();
     memories = out.items;
     fetched = true;
-  } catch { loaded = false; $('#cqStatus').textContent = 'Memories cannot be loaded yet. You can still arrange the artists.'; }
+  } catch { loaded = false; $('#cqStatus').textContent = 'Memories cannot be loaded yet. You can still arrange the squares.'; }
   draw();
 }
 
-// Opened from an artist's pop-up: tick just that artist.
+// Opened from an artist's or place's pop-up: tick just that one.
 window.seeMemories = id => {
   chosen.clear(); chosen.add(id);
-  $('#cqList').querySelectorAll('input').forEach(i => i.checked = i.value === id);
+  boxes().forEach(i => i.checked = i.value === id);
   load(); draw();
   $('#cqStatus').scrollIntoView({block:'start'});
 };
 
-$('#cqList').onchange = e => { e.target.checked ? chosen.add(e.target.value) : chosen.delete(e.target.value); draw(); };
-const setAll = on => { $('#cqList').querySelectorAll('input').forEach(i => { i.checked = on; on ? chosen.add(i.value) : chosen.delete(i.value); }); draw(); };
+$('#cqList').onchange = $('#cqPlaces').onchange = e => { e.target.checked ? chosen.add(e.target.value) : chosen.delete(e.target.value); draw(); };
+const setAll = on => { boxes().forEach(i => { i.checked = on; on ? chosen.add(i.value) : chosen.delete(i.value); }); draw(); };
 $('#cqAll').onclick = () => setAll(true);
 $('#cqNone').onclick = () => setAll(false);
 document.addEventListener('click', e => { if (e.target.closest('[data-view="community"]')) load(); });
@@ -98,7 +103,7 @@ $('#cq').onclick = e => {
     ${link ? `<iframe class="cq-media ${link.site.toLowerCase()}" src="${link.embed}" title="${link.site} player" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
     <p class="small"><a href="${esc(link.url)}" target="_blank" rel="noopener">Open on ${link.site}</a></p>` : ''}
     <p>${esc(words).replace(/\n/g,'<br>')}</p><p class="small">${esc(m.credit)}${m.year ? ' · ' + esc(m.year) : ''}</p>
-    ${artists.filter(a => names(m).includes(a.name)).map(a => `<button type="button" class="btn" data-open="${a.id}">Back to ${esc(a.name)}</button>`).join(' ')}`;
+    ${all.filter(a => names(m).includes(a.name)).map(a => `<button type="button" class="btn" data-open="${a.id}">Back to ${esc(a.name)}</button>`).join(' ')}`;
   $('#patchDialog').showModal();
 };
 $('#patchDialog').addEventListener('close', () => $('#patchDialog').querySelectorAll('iframe').forEach(f => f.remove()));

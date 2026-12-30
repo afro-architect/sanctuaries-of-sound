@@ -145,7 +145,7 @@ function openPatch(id){
   <dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
   <p class="fix"><a class="btn" href="${fixLink(it)}">Suggest a correction</a> <span class="small">Or email theafroarchitect@gmail.com.</span></p>
   <div class="memory-slot"><b>Community memories</b><p class="small">Were you there?</p>
-  ${it.type==='person' && /DJ|MC/.test(it.role) && it.id!=='club-q-dj' ? `<button class="btn" data-memories="${it.id}">See memories</button>` : ''}</div>
+  ${it.type!=='person' || (/DJ|MC/.test(it.role) && it.id!=='club-q-dj') ? `<button class="btn" data-memories="${it.id}">See memories</button>` : ''}</div>
   <button class="btn primary share-below" data-remember="${it.id}">Share a memory of ${esc(it.name)}</button>`;
  if (!dlg.open) dlg.showModal();
  $('#dlgBody').querySelector('.rec-loop')?.play().catch(()=>{}); // the poster stays if the browser blocks autoplay
