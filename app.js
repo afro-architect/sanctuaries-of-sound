@@ -18,6 +18,7 @@ function startYear(it){
 }
 const byYear = list => [...list].sort((a,b) => startYear(a) - startYear(b));
 window.byYear = byYear;
+window.startYear = startYear;
 
 /* ---------- navigation ---------- */
 const nav = $('#sidenav'), scrim = $('#scrim'), menuBtn = $('#menuBtn');

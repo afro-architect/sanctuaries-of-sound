@@ -33,24 +33,25 @@ function count(){
 
 function blocks(){
   const out = [], used = new Set();
-  // Oldest first, so the quilt reads as a lineage. Undated squares go last.
+  // One timeline, oldest first, so the quilt reads as a lineage. Undated squares go last.
   window.byYear(all.filter(a => chosen.has(a.id))).forEach(({id}) => {
     const i = all.findIndex(a => a.id === id), a = all[i], art = window.SKETCHES[id];
     // Venues and parties wear the same fabric frame and dark panel as on the main quilt.
-    if (places.includes(a)) out.push({key:'a-'+id, html:`<button type="button" class="cq-block cq-place f-${window.fabric(a)}" data-artist="${id}" aria-label="Open patch: ${esc(a.name)}"><span class="panel"><b>${esc(a.name)}</b><small>${esc(a.era)}</small></span></button>`});
-    else out.push({key:'a-'+id, html:`<button type="button" class="cq-block cq-artist" data-artist="${id}" aria-label="Open patch: ${esc(a.name)}" style="--c:${PALS[i % PALS.length]}">${art ? `<img src="${esc(art.file)}" alt="${esc(art.alt)}">` : `<b>${esc(a.name)}</b>`}<small>${art ? esc(a.name) : esc(a.era)}</small></button>`});
-    memories.map((m,n) => [m,n]).sort((a,b) => (+a[0].year || 9999) - (+b[0].year || 9999)).forEach(([m,n]) => {
+    if (places.includes(a)) out.push({t:window.startYear(a), key:'a-'+id, html:`<button type="button" class="cq-block cq-place f-${window.fabric(a)}" data-artist="${id}" aria-label="Open patch: ${esc(a.name)}"><span class="panel"><b>${esc(a.name)}</b><small>${esc(a.era)}</small></span></button>`});
+    else out.push({t:window.startYear(a), key:'a-'+id, html:`<button type="button" class="cq-block cq-artist" data-artist="${id}" aria-label="Open patch: ${esc(a.name)}" style="--c:${PALS[i % PALS.length]}">${art ? `<img src="${esc(art.file)}" alt="${esc(art.alt)}">` : `<b>${esc(a.name)}</b>`}<small>${art ? esc(a.name) : esc(a.era)}</small></button>`});
+    memories.forEach((m,n) => {
       if (used.has(n) || !names(m).includes(a.name)) return;
       used.add(n);
       const pic = m.files.find(f => f.kind === 'image') || m.files.find(f => f.kind === 'video');
       const clips = m.files.filter(f => f.kind !== 'image');
       const { link, words } = split(m), src = pic ? thumb(pic.id) : link && link.thumb;
-      out.push({key:'m-'+n, html:`<button type="button" class="cq-block cq-memory" data-memory="${n}" style="--c:${PALS[i % PALS.length]}" aria-label="Memory of ${esc(m.memory_of)} from ${esc(m.credit)}">
+      out.push({t:+(String(m.year).match(/(19|20)\d\d/) || [9999])[0], key:'m-'+n, html:`<button type="button" class="cq-block cq-memory" data-memory="${n}" style="--c:${PALS[i % PALS.length]}" aria-label="Memory of ${esc(m.memory_of)} from ${esc(m.credit)}">
         ${src ? `<img src="${esc(src)}" alt="">` : `<span>${esc(words.slice(0,110) || (link ? link.site + ' link' : 'A recorded memory'))}</span>`}
         <small>${clips.length || link ? '&#9654; ' : ''}${esc(m.memory_of)}</small></button>`});
     });
   });
-  return out;
+  // In the same year, the artist or place comes before its memories.
+  return out.sort((a,b) => a.t - b.t || a.key.startsWith('m-') - b.key.startsWith('m-'));
 }
 
 // Draws the quilt and slides each block from its old spot to its new one.
